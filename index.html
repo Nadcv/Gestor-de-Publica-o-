@@ -122,7 +122,7 @@ label{display:grid;gap:5px;font-size:14px;font-weight:600}label input,label sele
 <datalist id="dl-pub"></datalist><datalist id="dl-liv"></datalist>
 <script>
 {
-const VERSAO='1.4', NOTAS=['Versão 1.4: na versão do GitHub, contas com e-mail e palavra-passe, dados partilhados entre aparelhos e pedidos feitos pelos próprios irmãos.','Versão 1.3: receção de caixas, pedidos "Chegou, por levantar", entrega rápida, relatório em PDF, histórico de alterações, cópia automática diária, territórios com mapa, prazo e notas, e pedidos com língua e formato.','Versão 1.2: botão para eliminar pedidos, territórios, livros e pessoas em cada linha, com confirmação e opção de anular.','Versão 1.1: administrador e acessos por pessoa, alertas com dias de espera, entrega marcada publicação a publicação, aviso por WhatsApp e instalação no ecrã principal.','Primeira versão: pedidos, entregas, territórios, livros, publicadores, novidades e cópia de segurança.'];
+const VERSAO='1.4.1', NOTAS=['Versão 1.4.1: arranque mais seguro no iPhone.','Versão 1.4: na versão do GitHub, contas com e-mail e palavra-passe, dados partilhados entre aparelhos e pedidos feitos pelos próprios irmãos.','Versão 1.3: receção de caixas, pedidos "Chegou, por levantar", entrega rápida, relatório em PDF, histórico de alterações, cópia automática diária, territórios com mapa, prazo e notas, e pedidos com língua e formato.','Versão 1.2: botão para eliminar pedidos, territórios, livros e pessoas em cada linha, com confirmação e opção de anular.','Versão 1.1: administrador e acessos por pessoa, alertas com dias de espera, entrega marcada publicação a publicação, aviso por WhatsApp e instalação no ecrã principal.','Primeira versão: pedidos, entregas, territórios, livros, publicadores, novidades e cópia de segurança.'];
 const COLS=['publicadores','entregas','livros','pedidos','territorios','novidades','config','caixas','mapas','hist','equipa','registo'], DADOS=COLS.slice(0,9);
 const ITEM={sn:'Sentinela, letra normal',sg:'Sentinela, letra grande',ma:'Manual de Atividades'}, PAPEL={admin:'Administrador',colab:'Colaborador',ver:'Só consulta'};
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -196,17 +196,17 @@ async function ligar(){
   escuta(COLS,null,lento);
 }
 function escuta(L,fim,lento0){
-  const chegou=new Set,certo=new Set;let aberta=!fim,vivo=true;
-  const abre=()=>{if(!aberta){aberta=true;fim()}},lento=lento0||setTimeout(()=>{if(!vivo)return;falha='l';aviso();if(chegou.size===L.length){modo='nuvem';abre()}},8000);
+  const chegou=new Set,certo=new Set;let aberta=!fim,vivo=true,tarde1=false;
+  const abre=()=>{if(!aberta){aberta=true;fim()}},lento=lento0||setTimeout(()=>{if(!vivo)return;tarde1=true;if(chegou.size===L.length){falha='l';aviso();modo='nuvem';abre()}else if(FB)parou(L.filter(c=>!chegou.has(c)),'demora');else{falha='l';aviso()}},FB?15000:8000);
   if(FB)soltaD.push(()=>{vivo=false;clearTimeout(lento)});
   for(const c of L){const solta=db.collection(c).onSnapshot(s=>{
     const n={};for(const d of s.docs)n[d.id]=d.data();
     for(const[k,p]of pend){const[cc,id]=k.split('/');if(cc===c){if(p.v)n[id]=p.v;else delete n[id]}}
     S[c]=n;if(!FB)papeis();chegou.add(c);if(!s.metadata.fromCache)certo.add(c);
     if(certo.size===L.length){clearTimeout(lento);if(falha==='l'){falha='';aviso()}modo='nuvem';abre()}
-    else if(FB&&chegou.size===L.length&&!navigator.onLine){modo='nuvem';abre()}
+    else if(FB&&chegou.size===L.length&&(tarde1||!navigator.onLine)){modo='nuvem';abre()}
     if(chegou.size===L.length)agendar()
-  },()=>{if(!vivo)return;clearTimeout(lento);falha='l';aviso()});if(FB)soltaD.push(solta)}
+  },e=>{if(!vivo)return;clearTimeout(lento);if(FB&&!aberta)return parou([c],e?.code||'erro');falha='l';aviso()});if(FB)soltaD.push(solta)}
 }
 /* ---------- contas e base de dados (Firebase) ---------- */
 const FB=!window.claude?.use&&window.GI_FB;let fb=null,porta='',ses=null,soltaC=[],soltaD=[],erroE='',modoE='entrar';
@@ -222,9 +222,10 @@ function ligaFB(f,d){
     collection:c=>({get:async()=>({docs:(await f.getDocs(col(c))).docs.map(lerDoc)}),onSnapshot:(ok,no)=>f.onSnapshot(col(c),{includeMetadataChanges:true},ok,no)})}}
 async function contas(){porta='abrir';agendar();
   if(!fb)try{const b='https://www.gstatic.com/firebasejs/13.5.1/firebase-',[a,u,f]=await Promise.all(['app','auth','firestore'].map(x=>import(b+x+'.js'))),ap=a.initializeApp(FB),au=u.getAuth(ap);
-    au.languageCode='pt';const d=f.initializeFirestore(ap,{ignoreUndefinedProperties:true,localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})});
+    au.languageCode='pt';const d=f.initializeFirestore(ap,{ignoreUndefinedProperties:true,localCache:f.persistentLocalCache({tabManager:f.persistentSingleTabManager()})});
     fb={u,f,au,d};db=ligaFB(f,d);u.onAuthStateChanged(au,sessao)}
   catch{fb=null;porta='rede';agendar()}}
+let motivo='';function parou(l,c){motivo=l.join(', ')+' ('+c+')';porta='parou';agendar()}
 const larga=l=>{l.splice(0).forEach(f=>f())};
 function limpa(){larga(soltaD);for(const c of COLS)S[c]={};pend.clear();falha='';aviso();modo='ligar';dono=false;quem=false}
 function sessao(x){larga(soltaC);limpa();ses=x;eu=x?.uid||'';drawn='';if(!x){porta='entrar';papeis();return agendar()}
@@ -241,6 +242,7 @@ const ERR={'auth/invalid-credential':'E-mail ou palavra-passe errados.','auth/wr
 function portaria(){const c=(h,x='')=>`<section style="max-width:420px;margin:36px auto 0">${h?`<h2 style="font-size:23px">${h}</h2>`:''}${x}</section>`,sair='<button class="btn s" data-a="sair">Sair desta conta</button>';
   if(porta==='abrir')return'<p class="empty">A abrir os seus dados…</p>';
   if(porta==='rede')return c('Sem ligação','<p style="margin-top:8px">É preciso internet para entrar neste aparelho pela primeira vez.</p><div class="acts"><button class="btn" data-a="recarrega">Tentar de novo</button></div>');
+  if(porta==='parou')return c('Os dados não abriram',`<p style="margin-top:8px">Verifique a ligação à internet e tente de novo.</p><div class="acts"><button class="btn" data-a="recarrega">Tentar de novo</button>${sair}</div><p class="mut" style="margin-top:18px">Pormenor técnico: ${esc(motivo)}</p>`);
   if(porta==='espera'){const r=S.registo[eu];return r?c('À espera de aprovação',`<p style="margin-top:8px">${esc(r.nome)}, o administrador já recebeu o seu pedido. Assim que ele aprovar, a aplicação abre aqui sozinha.</p><p class="mut" style="margin-top:8px">${esc(ses.email)}</p><div class="acts">${sair}</div>`):c('Pedir acesso',`<p style="margin-top:8px">Escreva o seu nome como o conhecem na congregação.</p><form id="f-reg" style="display:grid;gap:14px;margin-top:16px"><label>Nome<input name="nome" required maxlength="80" autocomplete="name"></label><button class="btn">Enviar pedido</button></form><div class="acts">${sair}</div>`)}
   const n=modoE==='criar';
   return c(n?'Criar conta':'Entrar',`<form id="f-ent" novalidate style="display:grid;gap:14px;margin-top:16px">${n?'<label>Nome<input name="nome" maxlength="80" autocomplete="name"></label>':''}<label>E-mail<input name="email" type="email" inputmode="email" autocapitalize="none" autocomplete="${n?'email':'username'}"></label><label>Palavra-passe<input name="pw" type="password" autocomplete="${n?'new':'current'}-password"></label>${n?'<p class="mut">Pelo menos 6 caracteres. Não use a palavra-passe do seu e-mail.</p>':''}<p class="late" id="e-ent" role="alert">${esc(erroE)}</p><button class="btn">${n?'Criar conta':'Entrar'}</button></form><div class="acts"><button class="btn s" data-a="trocaE">${n?'Já tenho conta':'Criar conta'}</button>${n?'':'<button class="btn s" data-a="esqueci">Esqueci-me da palavra-passe</button>'}</div>`)}
