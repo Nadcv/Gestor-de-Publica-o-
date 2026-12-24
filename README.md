@@ -8,8 +8,17 @@ Aplicação para gerir pedidos de livros, entregas mensais de publicações, ter
 2. Abra o endereço que o GitHub mostrar.
 3. Android e PC: use Instalar no Chrome ou Edge. iPhone: Safari > Partilhar > Adicionar ao ecrã principal.
 
-## Dados
+## Contas e dados
 
-Nesta versão os dados ficam só no aparelho onde são registados. Para os partilhar entre pessoas e ter contas com permissões é preciso ligar uma base de dados.
+Os dados ficam numa base de dados Firebase (Cloud Firestore, na Europa) e cada pessoa entra com e-mail e palavra-passe. Quem cria conta só vê alguma coisa depois de o administrador aprovar.
+
+- Administrador: tudo.
+- Colaborador: regista e altera, não elimina.
+- Só consulta: vê e não altera.
+- Publicador: faz pedidos de livros e vê só os seus.
+
+As permissões estão em `firestore.rules`. Se mudar esse ficheiro, publique-o também na consola do Firebase (Firestore > Regras).
+
+A configuração do Firebase dentro de `index.html` é pública por natureza: identifica o projeto e não dá acesso aos dados.
 
 Não guarde cópias de segurança (JSON) neste repositório: contêm nomes de pessoas.

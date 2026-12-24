@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function eu() { return request.auth.uid; }
+    function minha() { return /databases/$(db)/documents/equipa/$(request.auth.uid); }
+    function papel() { return request.auth != null && exists(minha()) ? get(minha()).data.papel : ''; }
+    function dono() { return papel() == 'dono'; }
+    function admin() { return papel() in ['dono', 'admin']; }
+    function edita() { return papel() in ['dono', 'admin', 'colab']; }
+    function interno() { return papel() in ['dono', 'admin', 'colab', 'ver']; }
+
+    // O papel de dono só se dá na consola do Firebase.
+    match /equipa/{id} {
+      allow get: if request.auth != null && (id == eu() || admin());
+      allow list: if admin();
+      allow create, update: if dono() && id != eu() && request.resource.data.papel in ['admin', 'colab', 'ver', 'irmao'];
+      allow delete: if dono() && id != eu();
+    }
+
+    match /registo/{id} {
+      allow get: if request.auth != null && (id == eu() || dono());
+      allow list: if dono();
+      allow create, update: if dono() || (request.auth != null && id == eu()
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'ts'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 80
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.ts is number);
+      allow delete: if dono();
+    }
+
+    match /pedidos/{id} {
+      allow read: if interno() || (papel() == 'irmao' && resource.data.nome == get(minha()).data.nome);
+      allow create: if edita() || (papel() == 'irmao' && pedidoProprio(request.resource.data));
+      allow update: if edita();
+      allow delete: if admin() || (papel() == 'irmao' && resource.data.get('uid', '') == eu()
+        && resource.data.get('ok', false) == false && resource.data.get('pronto', '') == '');
+    }
+    function pedidoProprio(d) {
+      return d.keys().hasOnly(['nome', 'livro', 'qtd', 'data', 'nota', 'formato', 'lingua', 'por', 'uid', 'ok'])
+        && d.nome == get(minha()).data.nome && d.por == d.nome && d.uid == eu() && d.ok == false
+        && d.livro is string && d.livro.size() > 0 && d.livro.size() <= 160
+        && d.qtd is int && d.qtd >= 1 && d.qtd <= 20
+        && d.data is string && d.data.size() == 10
+        && d.get('nota', '') is string && d.get('nota', '').size() <= 500
+        && d.get('formato', '') is string && d.get('formato', '').size() <= 20
+        && d.get('lingua', '') is string && d.get('lingua', '').size() <= 160;
+    }
+
+    match /livros/{id} {
+      allow read: if interno() || papel() == 'irmao';
+      allow create, update: if edita();
+      allow delete: if admin();
+    }
+    match /novidades/{id} {
+      allow read: if interno() || papel() == 'irmao';
+      allow write: if admin();
+    }
+    match /config/{id} {
+      allow read: if interno() || papel() == 'irmao';
+      allow write: if admin();
+    }
+    match /hist/{id} {
+      allow read: if edita();
+      allow create, update: if edita() && id.matches('[0-9-]{10}_' + eu());
+    }
+    match /{col}/{id} {
+      allow read: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas'] && interno();
+      allow create, update: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas'] && edita();
+      allow delete: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas'] && admin();
+    }
+  }
+}

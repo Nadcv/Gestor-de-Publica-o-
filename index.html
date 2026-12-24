@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gestão">
 <meta name="theme-color" content="#5636b8">
+<script>window.GI_FB={apiKey:"AIzaSyAnSaWiqlYcFfGqdYFB2uUau1i1nzsdMsU",authDomain:"gestao-integrada-b4fac.firebaseapp.com",projectId:"gestao-integrada-b4fac",storageBucket:"gestao-integrada-b4fac.firebasestorage.app",messagingSenderId:"415964668567",appId:"1:415964668567:web:f857af190920eefdfa7fd2"}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#131217);--bar:light-dark(#ececf0,#201e27);--soft:light-dark(#f4f3f8,#1d1b24);--line:light-dark(#dcdae4,#36323f);--ink:light-dark(#222027,#f0eef5);--mut:light-dark(#625f6c,#aaa5b5);--pri:light-dark(#5636b8,#b7a4ff);--fill:#5636b8;--deep:#38207f;--ok:light-dark(#1c7340,#74d398);--bad:light-dark(#b3261e,#ff9d94)}
@@ -23,7 +24,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
-.ro [data-w],.na [data-adm]{display:none!important}
+.porta nav,.porta header .ic,.irm header .ic:not([data-id=mais]){display:none!important}.ro [data-w],.na [data-adm]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -121,7 +122,7 @@ label{display:grid;gap:5px;font-size:14px;font-weight:600}label input,label sele
 <datalist id="dl-pub"></datalist><datalist id="dl-liv"></datalist>
 <script>
 {
-const VERSAO='1.3', NOTAS=['Versão 1.3: receção de caixas, pedidos "Chegou, por levantar", entrega rápida, relatório em PDF, histórico de alterações, cópia automática diária, territórios com mapa, prazo e notas, e pedidos com língua e formato.','Versão 1.2: botão para eliminar pedidos, territórios, livros e pessoas em cada linha, com confirmação e opção de anular.','Versão 1.1: administrador e acessos por pessoa, alertas com dias de espera, entrega marcada publicação a publicação, aviso por WhatsApp e instalação no ecrã principal.','Primeira versão: pedidos, entregas, territórios, livros, publicadores, novidades e cópia de segurança.'];
+const VERSAO='1.4', NOTAS=['Versão 1.4: na versão do GitHub, contas com e-mail e palavra-passe, dados partilhados entre aparelhos e pedidos feitos pelos próprios irmãos.','Versão 1.3: receção de caixas, pedidos "Chegou, por levantar", entrega rápida, relatório em PDF, histórico de alterações, cópia automática diária, territórios com mapa, prazo e notas, e pedidos com língua e formato.','Versão 1.2: botão para eliminar pedidos, territórios, livros e pessoas em cada linha, com confirmação e opção de anular.','Versão 1.1: administrador e acessos por pessoa, alertas com dias de espera, entrega marcada publicação a publicação, aviso por WhatsApp e instalação no ecrã principal.','Primeira versão: pedidos, entregas, territórios, livros, publicadores, novidades e cópia de segurança.'];
 const COLS=['publicadores','entregas','livros','pedidos','territorios','novidades','config','caixas','mapas','hist','equipa','registo'], DADOS=COLS.slice(0,9);
 const ITEM={sn:'Sentinela, letra normal',sg:'Sentinela, letra grande',ma:'Manual de Atividades'}, PAPEL={admin:'Administrador',colab:'Colaborador',ver:'Só consulta'};
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -144,9 +145,9 @@ const pubs=()=>all('publicadores').sort(byN);
 const cfg=()=>S.config.geral||{};
 let dono=false, eu='';
 const papel=()=>modo==='local'||dono?'admin':PAPEL[S.equipa[eu]?.papel]?S.equipa[eu].papel:'ver';
-const meuNome=()=>dono||modo==='local'?cfg().nome||'':S.registo[eu]?.nome||'';
-const permite=(c,d)=>{const p=papel();return c==='registo'||c==='hist'||(c==='equipa'?dono:p==='admin'||(p==='colab'&&d&&!['novidades','config'].includes(c)))};
-function papeis(){document.body.classList.toggle('ro',ro||papel()==='ver');document.body.classList.toggle('na',ro||papel()!=='admin')}
+const meuNome=()=>dono||modo==='local'?cfg().nome||S.registo[eu]?.nome||'':S.registo[eu]?.nome||'';
+const permite=(c,d)=>{const p=papel();if(p==='irmao')return c==='pedidos'||(c==='registo'&&!!d);return c==='registo'||c==='hist'||(c==='equipa'?dono:p==='admin'||(p==='colab'&&d&&!['novidades','config'].includes(c)))};
+function papeis(){document.body.classList.toggle('ro',ro||['ver','irmao'].includes(papel()));document.body.classList.toggle('irm',irm());barra();document.body.classList.toggle('na',ro||papel()!=='admin')}
 let mudo=false;
 function frase(c,o,n){const x=n||o,ac=!o?'Criou':!n?'Eliminou':'Alterou';
   if(c==='pedidos'){const q=`${x.livro}, ${x.nome}`;return o&&n&&!o.ok!==!n.ok?(n.ok?'Entregou pedido: ':'Reabriu pedido: ')+q:o&&n&&!o.pronto!==!n.pronto?(n.pronto?'Pedido chegou: ':'Pedido ainda não chegou: ')+q:ac+' pedido: '+q}
@@ -158,7 +159,7 @@ function frase(c,o,n){const x=n||o,ac=!o?'Criou':!n?'Eliminou':'Alterou';
   if(c==='novidades')return ac+' novidade: '+x.titulo;
   if(c==='config')return'Alterou definições';
   return''}
-function registar(c,id,o,n,t0){if(c==='hist'||(mudo&&!t0))return;const t=t0||frase(c,o,n);if(!t)return;
+function registar(c,id,o,n,t0){if(c==='hist'||(mudo&&!t0)||irm())return;const t=t0||frase(c,o,n);if(!t)return;
   const h=iso()+'_'+(eu||'local'),d=S.hist[h]||{},l=[...(d.l||[])],k=c+'/'+id,u=l[l.length-1];
   if(u&&u.k===k&&Date.now()-u.t<12e4&&o&&n&&u.x.slice(0,9)===t.slice(0,9))l.pop();
   l.push({t:Date.now(),k,x:t.slice(0,200)});gravar('hist',h,{q:meuNome()||PAPEL[papel()],l:l.slice(-300)})}
@@ -175,12 +176,13 @@ async function enviar(k,tent=0){const p=pend.get(k);if(!p)return;p.run=true;cons
     if(p.n!==n)return enviar(k);pend.delete(k);if(!pend.size&&falha==='g'){falha='';aviso()}}
   catch(e){if(tent<5&&!['invalid_argument','quota_exceeded','revoked'].includes(e?.code))return setTimeout(()=>enviar(k,tent+1),1000*2**tent+Math.random()*500);
     if(e?.code==='invalid_argument'){pend.delete(k);const c=k.split('/')[0];try{const q=await db.collection(c).get();S[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}catch{}
-      toast('Não ficou guardado: o seu convite só permite ver. Peça ao administrador para o mudar.');return agendar()}
+      toast(FB?'Não ficou guardado: o seu acesso não permite esta alteração.':'Não ficou guardado: o seu convite só permite ver. Peça ao administrador para o mudar.');return agendar()}
     p.run=false;falha='g';aviso()}}
 function aviso(){const t={l:'Sem ligação aos dados partilhados. O que vê pode estar desatualizado.',g:'Há alterações por guardar.'}[falha];
   $('#sync').hidden=!t;$('#sync').innerHTML=t?esc(t)+(falha==='g'?' <button data-a="repetir" style="color:#fff;text-decoration:underline">Tentar de novo</button>':''):''}
 function local(){modo='local';papeis();const d=ls.get('gi-data',{});for(const c of COLS)S[c]=d[c]||{};agendar()}
 async function ligar(){
+  if(FB)return contas();
   if(!window.claude?.use)return local();
   const lento=setTimeout(()=>{falha='l';aviso()},10000);
   try{db=await claude.use('db')}catch{}
@@ -191,15 +193,67 @@ async function ligar(){
     if(!eu){eu=ls.get('gi-eu','')||'ap-'+uid();ls.set('gi-eu',eu)}
     try{if(u&&await u.can('data.write')===false)ro=true}catch{}
     quem=true;papeis();agendar()})();
-  const chegou=new Set,certo=new Set;
-  for(const c of COLS)db.collection(c).onSnapshot(s=>{
+  escuta(COLS,null,lento);
+}
+function escuta(L,fim,lento0){
+  const chegou=new Set,certo=new Set;let aberta=!fim,vivo=true;
+  const abre=()=>{if(!aberta){aberta=true;fim()}},lento=lento0||setTimeout(()=>{if(!vivo)return;falha='l';aviso();if(chegou.size===L.length){modo='nuvem';abre()}},8000);
+  if(FB)soltaD.push(()=>{vivo=false;clearTimeout(lento)});
+  for(const c of L){const solta=db.collection(c).onSnapshot(s=>{
     const n={};for(const d of s.docs)n[d.id]=d.data();
     for(const[k,p]of pend){const[cc,id]=k.split('/');if(cc===c){if(p.v)n[id]=p.v;else delete n[id]}}
-    S[c]=n;papeis();chegou.add(c);if(!s.metadata.fromCache)certo.add(c);
-    if(certo.size===COLS.length){clearTimeout(lento);if(falha==='l'){falha='';aviso()}modo='nuvem'}
-    if(chegou.size===COLS.length)agendar()
-  },()=>{clearTimeout(lento);falha='l';aviso()});
+    S[c]=n;if(!FB)papeis();chegou.add(c);if(!s.metadata.fromCache)certo.add(c);
+    if(certo.size===L.length){clearTimeout(lento);if(falha==='l'){falha='';aviso()}modo='nuvem';abre()}
+    else if(FB&&chegou.size===L.length&&!navigator.onLine){modo='nuvem';abre()}
+    if(chegou.size===L.length)agendar()
+  },()=>{if(!vivo)return;clearTimeout(lento);falha='l';aviso()});if(FB)soltaD.push(solta)}
 }
+/* ---------- contas e base de dados (Firebase) ---------- */
+const FB=!window.claude?.use&&window.GI_FB;let fb=null,porta='',ses=null,soltaC=[],soltaD=[],erroE='',modoE='entrar';
+if(FB)PAPEL.irmao='Publicador (só os seus pedidos)';
+const irm=()=>!!FB&&papel()==='irmao';
+const lerDoc=p=>({id:p.id,data:()=>p.data()});
+function ligaFB(f,d){
+  const col=c=>{const r=f.collection(d,c),e=S.equipa[eu];
+    return c==='pedidos'&&e?.papel==='irmao'?f.query(r,f.where('nome','==',e.nome)):c==='hist'?f.query(r,f.where(f.documentId(),'>=',iso(new Date(Date.now()-90*864e5)))):r};
+  const cod=e=>{throw{code:{'permission-denied':'invalid_argument','resource-exhausted':'quota_exceeded'}[e?.code]||e?.code}};
+  const manda=w=>{if(navigator.onLine)return w.catch(cod);w.catch(()=>toast('Uma alteração feita sem internet foi recusada.'));return Promise.resolve()};
+  return{doc:k=>{const r=f.doc(d,...k.split('/'));return{set:v=>manda(f.setDoc(r,v)),delete:()=>manda(f.deleteDoc(r))}},
+    collection:c=>({get:async()=>({docs:(await f.getDocs(col(c))).docs.map(lerDoc)}),onSnapshot:(ok,no)=>f.onSnapshot(col(c),{includeMetadataChanges:true},ok,no)})}}
+async function contas(){porta='abrir';agendar();
+  if(!fb)try{const b='https://www.gstatic.com/firebasejs/13.5.1/firebase-',[a,u,f]=await Promise.all(['app','auth','firestore'].map(x=>import(b+x+'.js'))),ap=a.initializeApp(FB),au=u.getAuth(ap);
+    au.languageCode='pt';const d=f.initializeFirestore(ap,{ignoreUndefinedProperties:true,localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})});
+    fb={u,f,au,d};db=ligaFB(f,d);u.onAuthStateChanged(au,sessao)}
+  catch{fb=null;porta='rede';agendar()}}
+const larga=l=>{l.splice(0).forEach(f=>f())};
+function limpa(){larga(soltaD);for(const c of COLS)S[c]={};pend.clear();falha='';aviso();modo='ligar';dono=false;quem=false}
+function sessao(x){larga(soltaC);limpa();ses=x;eu=x?.uid||'';drawn='';if(!x){porta='entrar';papeis();return agendar()}
+  porta='abrir';papeis();agendar();const{f,d}=fb;let ant;
+  soltaC.push(f.onSnapshot(f.doc(d,'registo',eu),s=>{const v=s.data();if(v)S.registo[eu]=v;else delete S.registo[eu];agendar()},()=>{}),
+  f.onSnapshot(f.doc(d,'equipa',eu),{includeMetadataChanges:true},s=>{const e=s.data()||null,k=JSON.stringify(e);
+    if(!e&&s.metadata.fromCache){if(!navigator.onLine&&porta==='abrir'){porta='rede';agendar()}return}
+    if(k===ant)return;ant=k;assina(e)},()=>{porta='rede';agendar()}))}
+function assina(e){const meu=S.registo[eu];limpa();if(meu)S.registo[eu]=meu;
+  if(!e){porta='espera';papeis();return agendar()}
+  S.equipa[eu]=e;dono=e.papel==='dono';quem=true;const p=papel();papeis();
+  escuta(p==='irmao'?['livros','novidades','config','pedidos']:COLS.filter(c=>c==='registo'?dono:c==='equipa'?p==='admin':c==='hist'?p!=='ver':true),()=>{porta='';rota();juntaLocal()})}
+const ERR={'auth/invalid-credential':'E-mail ou palavra-passe errados.','auth/wrong-password':'E-mail ou palavra-passe errados.','auth/user-not-found':'E-mail ou palavra-passe errados.','auth/invalid-email':'Esse e-mail não está bem escrito.','auth/email-already-in-use':'Já existe uma conta com esse e-mail. Escolha Entrar.','auth/weak-password':'A palavra-passe precisa de pelo menos 6 caracteres.','auth/password-does-not-meet-requirements':'Escolha uma palavra-passe mais forte.','auth/too-many-requests':'Demasiadas tentativas. Espere uns minutos.','auth/network-request-failed':'Sem ligação à internet.','auth/user-disabled':'Esta conta foi desativada.'};
+function portaria(){const c=(h,x='')=>`<section style="max-width:420px;margin:36px auto 0">${h?`<h2 style="font-size:23px">${h}</h2>`:''}${x}</section>`,sair='<button class="btn s" data-a="sair">Sair desta conta</button>';
+  if(porta==='abrir')return'<p class="empty">A abrir os seus dados…</p>';
+  if(porta==='rede')return c('Sem ligação','<p style="margin-top:8px">É preciso internet para entrar neste aparelho pela primeira vez.</p><div class="acts"><button class="btn" data-a="recarrega">Tentar de novo</button></div>');
+  if(porta==='espera'){const r=S.registo[eu];return r?c('À espera de aprovação',`<p style="margin-top:8px">${esc(r.nome)}, o administrador já recebeu o seu pedido. Assim que ele aprovar, a aplicação abre aqui sozinha.</p><p class="mut" style="margin-top:8px">${esc(ses.email)}</p><div class="acts">${sair}</div>`):c('Pedir acesso',`<p style="margin-top:8px">Escreva o seu nome como o conhecem na congregação.</p><form id="f-reg" style="display:grid;gap:14px;margin-top:16px"><label>Nome<input name="nome" required maxlength="80" autocomplete="name"></label><button class="btn">Enviar pedido</button></form><div class="acts">${sair}</div>`)}
+  const n=modoE==='criar';
+  return c(n?'Criar conta':'Entrar',`<form id="f-ent" novalidate style="display:grid;gap:14px;margin-top:16px">${n?'<label>Nome<input name="nome" maxlength="80" autocomplete="name"></label>':''}<label>E-mail<input name="email" type="email" inputmode="email" autocapitalize="none" autocomplete="${n?'email':'username'}"></label><label>Palavra-passe<input name="pw" type="password" autocomplete="${n?'new':'current'}-password"></label>${n?'<p class="mut">Pelo menos 6 caracteres. Não use a palavra-passe do seu e-mail.</p>':''}<p class="late" id="e-ent" role="alert">${esc(erroE)}</p><button class="btn">${n?'Criar conta':'Entrar'}</button></form><div class="acts"><button class="btn s" data-a="trocaE">${n?'Já tenho conta':'Criar conta'}</button>${n?'':'<button class="btn s" data-a="esqueci">Esqueci-me da palavra-passe</button>'}</div>`)}
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='f-ent'&&f.id!=='f-reg')return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('.btn'),nome=(v.nome||'').trim(),reg=()=>fb.f.setDoc(fb.f.doc(fb.d,'registo',fb.au.currentUser.uid),{nome,email:fb.au.currentUser.email,ts:Date.now()});
+  if(f.id==='f-reg'){if(!nome)return;b.disabled=true;try{await reg()}catch{b.disabled=false;toast('Não foi possível enviar. Tente de novo.')}return}
+  const er=t=>{$('#e-ent').textContent=t};if(modoE==='criar'&&!nome)return er('Escreva o seu nome.');if(!v.email||!v.pw)return er('Escreva o e-mail e a palavra-passe.');
+  b.disabled=true;er('');try{if(modoE==='criar'){await fb.u.createUserWithEmailAndPassword(fb.au,v.email.trim(),v.pw);modoE='entrar';await reg().catch(()=>{})}else await fb.u.signInWithEmailAndPassword(fb.au,v.email.trim(),v.pw)}
+  catch(x){b.disabled=false;er(ERR[x?.code]||'Não foi possível entrar. Tente de novo.')}});
+/* dados que este aparelho já tinha antes de haver contas */
+function juntaLocal(){if(!dono||ls.get('gi-junto',0)||pubs().length)return;const d=ls.get('gi-data',null);if(!d||!DADOS.some(c=>c!=='config'&&Object.keys(d[c]||{}).length))return;ls.set('gi-junto',1);
+  importar(JSON.stringify({app:'gestao-integrada',dados:Object.fromEntries(DADOS.map(c=>[c,d[c]||{}]))}))}
+const meuRow=o=>`<div class="row"><div class="tx"><b>${esc(o.livro)}${o.qtd>1?' × '+esc(o.qtd):''}</b><span class="mut">${extra(o)?extra(o)+'<br>':''}Pedido em ${fD(o.data)}${o.ok?', entregue '+fD(o.em):o.pronto?'':` (${ha(dias(o.data))})`}${o.nota?'<br>'+esc(o.nota):''}</span>${!o.ok&&o.pronto?'<br><span class="bem">Já chegou, pode levantar</span>':''}</div>${!o.ok&&!o.pronto&&o.uid===eu?lixo('pedidos',o.id,'pedido de '+o.livro).replace(' data-adm',''):''}</div>`;
+
 addEventListener('beforeunload',e=>{if(pend.size)e.preventDefault()});
 
 /* ---------- desenhos ---------- */
@@ -212,7 +266,9 @@ livros:`<rect width="120" height="120" fill="#ddd4fa"/><path d="M0 98h120v22H0z"
 pessoa:`<rect width="120" height="120" fill="${P}"/><circle cx="84" cy="50" r="15" fill="${L}"/><path d="M58 120c0-32 10-46 26-46s28 14 28 46z" fill="${L}"/><circle cx="46" cy="46" r="19" fill="${W}"/><path d="M10 120c0-36 14-48 36-48s36 12 36 48z" fill="${W}"/><path d="M34 92h26v28H34z" fill="${Y}"/>`};
 return`<svg viewBox="0 0 120 120" aria-hidden="true">${g[k]}</svg>`};
 const NAV=[['inicio','Início','<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>'],['pedidos','Pedidos','<path d="M6 5h12v16H6zM9 3h6v4H9zM9 11h6M9 15h6"/>'],['publicacoes','Publicações','<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13"/>'],['territorios','Territórios','<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>'],['livros','Livros','<path d="M5 4h4v16H5zM9 7h4v13H9zM14 7.500l3.600-1L21 19l-3.600 1z"/>']];
-$('#nav').innerHTML=NAV.map(([k,t,i])=>`<button data-a="go" data-id="${k}"><svg viewBox="0 0 24 24">${i}</svg>${t}</button>`).join('');
+const NAVI=[['meus','Os meus pedidos',NAV[1][2]],['avisos','Avisos','<path d="M4 10v4h3l7 4V6l-7 4zM18 9a4 4 0 010 6"/>']];let bk='';
+function barra(){const i=irm(),k=i?'i':'n';if(k===bk)return;bk=k;$('#nav').innerHTML=(i?NAVI:NAV).map(([k,t,i])=>`<button data-a="go" data-id="${k}"><svg viewBox="0 0 24 24">${i}</svg>${t}</button>`).join('')}
+barra();
 
 /* ---------- vistas ---------- */
 let view='inicio', drawn='', t=0;
@@ -282,10 +338,11 @@ pesquisa:{t:'Pesquisar',s:()=>inp('pesQ','Procurar em tudo'),l(){const q=U.pesQ;
   const g=[['Pedidos',all('pedidos').filter(o=>has(q,o.nome,o.livro,o.nota)).map(pedRow)],['Publicadores',pubs().filter(p=>has(q,p.nome,p.grupo)).map(pubRow)],['Territórios',all('territorios').filter(x=>has(q,x.nome,x.numero,x.desc,x.pub)).map(terRow)],['Livros',all('livros').filter(x=>has(q,x.nome)).map(livRow)],['Novidades',news().filter(n=>has(q,n.titulo,n.texto)).map(newsRow)]].filter(x=>x[1].length);
   return g.map(([n,r])=>`<section><h2>${n}</h2>${r.slice(0,50).join('')}</section>`).join('')||`<p class="empty">Nada encontrado para “${esc(q)}”.</p>`}},
 novidades:{t:'Novidades',f(){return`<section data-adm><button class="btn" data-a="form" data-id="novidade">Publicar novidade</button></section><section><h2>Avisos</h2>${news().map(newsRow).join('')||'<p class="mut" style="margin-top:8px">Ainda não há avisos. O que publicar aqui aparece a todas as pessoas com acesso.</p>'}</section><section><h2>Versão ${VERSAO} da aplicação</h2>${NOTAS.map(n=>`<p style="margin-top:8px">${n}</p>`).join('')}</section>`}},
-mais:{t:'Definições',f(){const ad=dono||modo==='local',c=ad?cfg():{nome:meuNome(),congregacao:cfg().congregacao},n=c.nome||'Sem nome';
+mais:{t:'Definições',f(){const ad=dono||modo==='local',c=ad?{...cfg(),nome:meuNome()}:{nome:meuNome(),congregacao:cfg().congregacao},n=c.nome||'Sem nome';
   return`<div class="me">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(c.foto||'')?`<img class="av" src="${c.foto}" alt="">`:`<div class="av">${esc(n.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase())}</div>`}<div><h2>${esc(n)}</h2><p class="mut">${PAPEL[papel()]}${c.funcao?', '+esc(c.funcao):''}<br>${esc(c.congregacao||'Congregação ou grupo por indicar')}</p></div></div>
   <div class="acts" style="margin:0" data-adm><button class="btn s" data-a="form" data-id="perfil">Perfil e prazos</button><button class="btn s" data-a="foto">Mudar foto</button><input type="file" id="foto-o" accept="image/*" hidden></div>
   <section><h2>Gerir</h2>${[['publicadores','Publicadores',pubs().length+' registados'],['alertas','Alertas','Quem não recebeu e pedidos à espera'],['entrega','Entrega rápida','Um toque por pessoa, bom para o dia da reunião'],['caixas','Caixas recebidas','O que chegou, o que falta e livros a pedir'],['relatorio','Relatório mensal','Resumo do mês, para guardar em PDF'],['acessos','Acessos','Administrador e pessoas convidadas'],['historico','Histórico','Quem alterou o quê e quando'],['novidades','Novidades','Avisos e versão da aplicação']].map(([g,a,b])=>`<div class="row"><button class="tx" data-a="go" data-id="${g}"><b>${a}</b><span class="mut">${b}</span></button></div>`).join('')}</section>
+  ${FB?`<section><h2>Conta</h2><p class="mut">${esc(ses?.email||'')}</p><div class="acts"><button class="btn s" data-a="esqueci">Mudar palavra-passe</button><button class="btn s" data-a="sair">Sair</button></div></section>`:''}
   <section><h2>Cópia de segurança</h2><p class="mut" style="margin-top:4px">Todos os dias fica uma cópia automática neste aparelho. Exporte uma de vez em quando para a ter noutro sítio. Também aceita o ficheiro JSON da aplicação antiga.</p><div class="acts"><button class="btn" data-a="exp">Exportar JSON</button><button class="btn s" data-adm data-a="imp">Importar JSON</button><button class="btn s" data-adm data-a="copias">Cópias automáticas</button><input type="file" id="imp-o" accept=".json,application/json" hidden></div></section>
   <section><h2>Instalar</h2><ol><li><b>iPhone:</b> abra o link no Safari, toque em Partilhar e em “Adicionar ao ecrã principal”.</li><li><b>Android:</b> abra o link no Chrome, toque nos três pontos e em “Adicionar ao ecrã principal”.</li><li><b>PC:</b> ${pcOk?'use o botão abaixo.':''+(window.claude?.use?'abra esta página na aplicação Claude para computador; o botão de instalar aparece aqui.':'no Chrome ou Edge, use o ícone Instalar na barra do endereço.')}</li></ol>${pcOk?'<div class="acts"><button class="btn s" data-a="instalar">Instalar no PC</button></div>':''}</section>
   <section><p class="mut">${{nuvem:'Os dados ficam guardados na sua conta e iguais em todos os aparelhos.',local:'Os dados estão guardados só neste aparelho. Abra a aplicação com sessão iniciada para os ter em todo o lado.',ligar:'A ligar aos seus dados…'}[modo]}</p></section>`}}};
@@ -317,19 +374,27 @@ V.entrega={t:'Entrega rápida',s(){const g=[...new Set(pubs().map(p=>p.grupo).fi
 V.relatorio={t:'Relatório',s:()=>mesNav()+'<button class="btn" data-a="relPdf">Guardar em PDF</button>',l:()=>`<section>${relatorio(U.mes).map(x=>x.b?`<h2 style="margin-top:18px">${esc(x.t)}</h2>`:`<p style="margin-top:6px;overflow-wrap:anywhere">${esc(x.t)}</p>`).join('')}</section>`};
 V.historico={t:'Histórico',f(){if(papel()!=='admin')return'<p class="empty">Só o administrador vê o histórico.</p>';const l=Object.values(S.hist).flatMap(d=>(d.l||[]).map(x=>({...x,q:d.q}))).sort((a,b)=>b.t-a.t).slice(0,300);let dia='';
   return`<section>${l.map(x=>{const d=new Date(x.t),k=fD(iso(d)),h=k!==dia?`<h2 style="margin-top:20px">${k}</h2>`:'';dia=k;return h+`<div class="row"><div class="tx">${esc(x.x)}<br><span class="mut">${p2(d.getHours())}:${p2(d.getMinutes())}, ${esc(x.q||'sem nome')}</span></div></div>`}).join('')||'<p class="mut">As alterações feitas a partir de agora aparecem aqui.</p>'}</section>`}};
+V.meus={t:'Os meus pedidos',f(){const l=all('pedidos').sort((a,b)=>String(b.data).localeCompare(a.data)),w=l.filter(o=>!o.ok),k=l.filter(o=>o.ok);
+  return`<section><button class="btn" data-a="form" data-id="meu">Pedir um livro</button></section><section><h2>À espera (${w.length})</h2>${w.map(meuRow).join('')||'<p class="mut">Não tem pedidos à espera.</p>'}</section>${k.length?`<section><h2>Entregues (${k.length})</h2>${k.slice(0,50).map(meuRow).join('')}</section>`:''}`}};
+V.avisos={t:'Avisos',f:()=>`<section>${news().map(newsRow).join('')||'<p class="mut">Ainda não há avisos.</p>'}</section>`};
+V.conta={t:'A minha conta',f(){const e=S.equipa[eu]||{};return`<section><h2>${esc(e.nome||S.registo[eu]?.nome||'')}</h2><p class="mut">${esc(ses?.email||'')}<br>${esc(cfg().congregacao||'')}</p><div class="acts"><button class="btn s" data-a="esqueci">Mudar palavra-passe</button><button class="btn s" data-a="sair">Sair</button></div></section><section><h2>Instalar no telemóvel</h2><ol><li><b>iPhone:</b> no Safari, toque em Partilhar e em “Adicionar ao ecrã principal”.</li><li><b>Android:</b> no Chrome, toque nos três pontos e em “Adicionar ao ecrã principal”.</li></ol></section>`}};
 const selP=(id,v)=>`<select data-p="${esc(id)}" aria-label="Acesso">${v?'':'<option value="">Escolher acesso</option>'}${Object.entries(PAPEL).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}<option value="x">Retirar</option></select>`;
-V.acessos={t:'Acessos',f(){const g=Object.entries(S.registo).map(([id,d])=>({id,nome:d.nome,ts:d.ts,p:S.equipa[id]?.papel})),nv=g.filter(x=>!x.p),eq=g.filter(x=>x.p).sort(byN);
+V.acessos={t:'Acessos',f(){const g=Object.entries(S.registo).map(([id,d])=>({id,nome:d.nome,ts:d.ts,email:d.email,p:S.equipa[id]?.papel,pn:S.equipa[id]?.nome})).filter(x=>!FB||x.id!==eu),nv=g.filter(x=>!x.p),eq=g.filter(x=>x.p).sort(byN);
   if(!dono)return`<section><p>${modo==='local'?'Abra a aplicação com sessão iniciada para dar acesso a outras pessoas.':'Só o administrador principal gere os acessos.'}</p></section>`;
-  const row=x=>`<div class="row"><div class="tx"><b>${esc(x.nome)}</b><span class="mut">${x.p?PAPEL[x.p]:'Pediu acesso em '+fD(iso(new Date(x.ts||Date.now())))}</span></div>${selP(x.id,x.p)}</div>`;
+  const row=x=>`<div class="row"><div class="tx"><b>${esc(x.nome)}</b><span class="mut">${x.email?esc(x.email)+'<br>':''}${x.p==='irmao'?'Pedidos de '+esc(x.pn):x.p?PAPEL[x.p]:'Pediu acesso em '+fD(iso(new Date(x.ts||Date.now())))}</span></div>${selP(x.id,x.p)}</div>`;
   return`${nv.length?`<section><h2>Pedidos de acesso (${nv.length})</h2>${nv.map(row).join('')}</section>`:''}
-  <section><h2>Pessoas com acesso</h2><div class="row"><div class="tx"><b>${esc(cfg().nome||'Eu')}</b><span class="mut">Administrador principal</span></div></div>${eq.map(row).join('')}</section>
-  <section><h2>Convidar alguém</h2><ol><li>Toque em Partilhar e escreva o e-mail da pessoa. Ela precisa de conta no Claude, que pode ser gratuita.</li><li>Escolha Editor para quem vai registar dados, ou Leitor para quem só vai ver.</li><li>A pessoa abre a aplicação, toca em Pedir acesso e escreve o nome.</li><li>O pedido aparece nesta página e escolhe aqui o que ela pode fazer.</li></ol><div class="acts"><claude-share></claude-share></div></section>
-  <section><h2>O que cada acesso permite</h2><p style="margin-top:8px"><b>Administrador:</b> tudo, incluindo eliminar, importar e publicar novidades.</p><p style="margin-top:8px"><b>Colaborador:</b> registar e alterar pedidos, entregas, livros, publicadores e territórios. Não elimina.</p><p style="margin-top:8px"><b>Só consulta:</b> vê tudo e não altera nada.</p></section>`}};
+  <section><h2>Pessoas com acesso</h2><div class="row"><div class="tx"><b>${esc(meuNome()||'Eu')}</b><span class="mut">Administrador principal</span></div></div>${eq.map(row).join('')}</section>
+  <section><h2>Convidar alguém</h2>${FB?`<ol><li>Envie este endereço à pessoa: <b>${esc(location.origin+location.pathname)}</b></li><li>Ela cria conta com o nome, o e-mail e uma palavra-passe.</li><li>O pedido aparece nesta página e escolhe aqui o que ela pode fazer.</li></ol><div class="acts"><button class="btn s" data-a="convite">Copiar convite</button></div>`:`<ol><li>Toque em Partilhar e escreva o e-mail da pessoa. Ela precisa de conta no Claude, que pode ser gratuita.</li><li>Escolha Editor para quem vai registar dados, ou Leitor para quem só vai ver.</li><li>A pessoa abre a aplicação, toca em Pedir acesso e escreve o nome.</li><li>O pedido aparece nesta página e escolhe aqui o que ela pode fazer.</li></ol><div class="acts"><claude-share></claude-share></div>`}</section>
+  <section><h2>O que cada acesso permite</h2><p style="margin-top:8px"><b>Administrador:</b> tudo, incluindo eliminar, importar e publicar novidades.</p><p style="margin-top:8px"><b>Colaborador:</b> registar e alterar pedidos, entregas, livros, publicadores e territórios. Não elimina.</p><p style="margin-top:8px"><b>Só consulta:</b> vê tudo e não altera nada.</p>${FB?'<p style="margin-top:8px"><b>Publicador:</b> faz pedidos de livros e vê só os seus. Não vê dados de mais ninguém.</p>':''}</section>`}};
 document.addEventListener('change',e=>{const id=e.target.dataset?.p,v=e.target.value;if(!id||!v)return;
-  if(v==='x'){const a=S.equipa[id],b=S.registo[id];if(a)gravar('equipa',id,null);gravar('registo',id,null);toast('Acesso retirado. Tire também a pessoa em Partilhar.',()=>{if(a)gravar('equipa',id,a);gravar('registo',id,b)})}
+  if(v==='irmao')return escolhePub(id);
+  if(v==='x'){const a=S.equipa[id],b=S.registo[id];if(a)gravar('equipa',id,null);gravar('registo',id,null);toast(FB?'Acesso retirado':'Acesso retirado. Tire também a pessoa em Partilhar.',()=>{if(a)gravar('equipa',id,a);gravar('registo',id,b)})}
   else if(gravar('equipa',id,{papel:v}))toast(S.registo[id].nome+': '+PAPEL[v])});
+function escolhePub(id){const n=S.registo[id]?.nome||'',P=pubs();
+  caixa(`<h2>Quem é ${esc(n)}?</h2><p class="mut">Escolha o nome na lista de publicadores, para os pedidos ficarem ligados à pessoa certa.</p><label>Publicador<select id="irm-p"><option value="">Juntar como novo: ${esc(n)}</option>${P.map(p=>`<option value="${esc(p.id)}" ${low(p.nome)===low(n)?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></label><div class="foot"><button class="btn s" data-a="fechar">Cancelar</button><button class="btn" data-a="irmOk" data-id="${esc(id)}">Dar acesso</button></div>`)}
 function agendar(){cancelAnimationFrame(t);t=requestAnimationFrame(render)}
 function render(){
+  document.body.classList.toggle('porta',!!porta);if(porta){$('#ttl').textContent='Gestão Integrada';const h=portaria();if(h!==drawn){drawn=h;$('#v').innerHTML=h}return}
   const x=V[view],novo=drawn!==view,a=document.activeElement,k=a?.dataset?.a&&[a.dataset.a,a.dataset.id];
   $('#ttl').textContent=x.t;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.id===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -337,13 +402,13 @@ function render(){
   $('#dl-liv').innerHTML=all('livros').sort(byN).map(p=>`<option value="${esc(p.nome)}">`).join('');
   const nv=news()[0];if((view==='novidades'||view==='alertas')&&nv)ls.set('gi-visto',nv.ts||0);
   const na=faltas().length+pend0().filter(velho).length+all('territorios').filter(tarde).length+semStock().length+(nv&&(nv.ts||0)>ls.get('gi-visto',0)?1:0),pa=dono?Object.keys(S.registo).filter(i=>!S.equipa[i]).length:0;
-  $('#nd').hidden=!na;$('#nd').textContent=na>99?'99+':na;$('#ad').hidden=!pa;$('#ad').textContent=pa;copiaDia();try{na?navigator.setAppBadge?.(na)?.catch?.(()=>{}):navigator.clearAppBadge?.()?.catch?.(()=>{})}catch{}
+  $('#nd').hidden=!na;$('#nd').textContent=na>99?'99+':na;$('#ad').hidden=!pa;$('#ad').textContent=pa;if(irm()){const y=all('pedidos').filter(o=>o.pronto&&!o.ok).length;try{y?navigator.setAppBadge?.(y)?.catch?.(()=>{}):navigator.clearAppBadge?.()?.catch?.(()=>{})}catch{}}else copiaDia();if(!irm())try{na?navigator.setAppBadge?.(na)?.catch?.(()=>{}):navigator.clearAppBadge?.()?.catch?.(()=>{})}catch{}
   if(x.f)$('#v').innerHTML=x.f();
   else if(novo||!a?.dataset?.u)$('#v').innerHTML=more(x.s(),x.l());
   else $('#ls').innerHTML=x.l();
   drawn=view;if(novo)$('#main').scrollTop=0;
   if(k&&!document.activeElement?.dataset?.a)[...document.querySelectorAll('[data-a]')].find(b=>b.dataset.a===k[0]&&b.dataset.id===k[1])?.focus({preventScroll:true})}
-function rota(){const h=location.hash.slice(1);view=V[h]?h:'inicio';render()}
+function rota(){const h=location.hash.slice(1);view=V[h]?h:'inicio';if(irm()){if(view==='mais')view='conta';if(!['meus','avisos','conta'].includes(view))view='meus'}else if(['meus','avisos'].includes(view)||(view==='conta'&&!FB))view='inicio';render()}
 function ir(v){if(location.hash.slice(1)===v)rota();else location.hash=v}
 addEventListener('hashchange',rota);
 
@@ -366,7 +431,7 @@ function eliminarOk(){if(!alvo)return;const[c,id]=alvo,o=S[c][id],ped=$('#del-pe
   m(c,id,null);if(!h.length)return;
   if(c==='caixas')ajustar(m,o.livros,-1);
   if(c==='territorios'&&S.mapas[id])m('mapas',id,null);
-  if(c==='publicadores'){
+  if(c==='publicadores'){if(dono)for(const[i,e]of Object.entries(S.equipa))if(e.papel==='irmao'&&e.pub===id)m('equipa',i,null);
     for(const[i,e]of Object.entries(S.entregas))if(e.pub===id)m('entregas',i,null);
     for(const[i,y]of Object.entries(S.territorios))if(low(y.pub)===low(o.nome))m('territorios',i,{...y,pub:'',desde:'',ate:'',volta:iso(),hist:[...(y.hist||[]),{pub:y.pub,de:y.desde,ate:iso()}].slice(-60)});
     if(ped)for(const[i,y]of Object.entries(S.pedidos))if(low(y.nome)===low(o.nome))m('pedidos',i,null)}
@@ -381,12 +446,16 @@ caixa:{t:'caixa',fem:1,c:'caixas',n:()=>({data:iso(),mes:U.mes,sn:0,sg:0,ma:0}),
     ajustar(gravar,o.livros,-1);ajustar(gravar,L,1);let n=0;
     if(!o.data)for(const{livro,qtd}of L){let q=qtd;for(const y of pend0())if(!y.pronto&&!especial(y)&&low(y.livro)===low(livro)&&(y.qtd||1)<=q){q-=y.qtd||1;const{id,...d}=y;gravar('pedidos',id,{...d,pronto:iso()});n++}}
     depois=n?`Caixa registada. ${pl(n,'pedido chegou','pedidos chegaram')}`:'Caixa registada';return{...o,...v,livros:L}}},
+meu:{tt:'Pedir um livro',c:'pedidos',so:1,n:()=>({qtd:1}),f:[['livro','Livro','dl-liv',1],['qtd','Quantidade','number'],['formato','Formato','sel:Normal|Letra grande|Braille|Áudio'],['lingua','Língua (vazio se português)','text'],['nota','Nota','area']],b:'Enviar pedido',
+  ok(v){const n=S.equipa[eu].nome;return{...v,qtd:Math.min(20,v.qtd||1),nota:v.nota.slice(0,500),nome:n,por:n,uid:eu,data:iso(),ok:false}}},
 acesso:{tt:'Pedir acesso',c:'registo',so:1,f:[['nome','O seu nome','text',1]],ok:v=>({nome:v.nome,ts:Date.now()}),b:'Enviar pedido'},
 livro:{t:'livro',c:'livros',f:[['nome','Título','text',1],['stock','Exemplares em stock (vazio se não quer contar)','number']],ok(v,o,id,raw){if(all('livros').some(l=>l.id!==id&&low(l.nome)===low(v.nome)))return'Já existe um livro com esse título.';
   if(o.nome&&o.nome!==v.nome)for(const p of all('pedidos'))if(p.livro===o.nome){const{id:i,...d}=p;gravar('pedidos',i,{...d,livro:v.nome})}
   return{...o,nome:v.nome,stock:raw.stock===''?null:v.stock}}},
 publicador:{t:'publicador',c:'publicadores',n:()=>({sn:0,sg:0,ma:0}),f:[['nome','Nome','text',1],['grupo','Grupo','text'],['tel','Telemóvel (para avisar por WhatsApp)','tel'],['sn','Sentinela normal','number'],['sg','Sentinela grande','number'],['ma','Manual','number']],h:'As quantidades repetem-se todos os meses. Em cada mês pode mudá-las só para esse mês.',
   ok(v,o,id){if(all('publicadores').some(l=>l.id!==id&&low(l.nome)===low(v.nome)))return'Já existe um publicador com esse nome.';
+  const ct=o.nome&&o.nome!==v.nome&&all('equipa').filter(x=>x.papel==='irmao'&&x.pub===id);if(ct?.length&&!dono)return'Esta pessoa tem conta. Só o administrador principal lhe pode mudar o nome.';
+  for(const{id:i,...d}of ct||[])gravar('equipa',i,{...d,nome:v.nome});
   if(o.nome&&o.nome!==v.nome){for(const p of all('pedidos'))if(p.nome===o.nome){const{id:i,...d}=p;gravar('pedidos',i,{...d,nome:v.nome})}for(const x of all('territorios'))if(x.pub===o.nome){const{id:i,...d}=x;gravar('territorios',i,{...d,pub:v.nome})}}
   return{...o,...v}}},
 territorio:{t:'território',c:'territorios',f:[['numero','Número','text'],['nome','Nome','text',1],['desc','Descrição','area'],['ate','Devolver até (opcional)','date'],['nota','Notas (sem dados de moradores)','area']],ok:(v,o)=>({...o,...v})},
@@ -398,7 +467,7 @@ function form(ref,vals){const[k,id0]=ref.split(':'),f=F[k],id=k==='perfil'?'gera
   const fl=([n,l,ty,r])=>{const at=`id="f-${n}" name="${n}" ${r?'required':''}`,v=esc(o[n]??'');
     return`<label for="f-${n}">${l}${ty.startsWith('sel:')?`<select ${at}>${ty.slice(4).split('|').map(q=>`<option ${q===(o[n]||'Normal')?'selected':''}>${q}</option>`).join('')}</select>`:ty==='area'?`<textarea ${at} rows="3" maxlength="4000">${v}</textarea>`:ty.startsWith('dl-')?`<input ${at} list="${ty}" value="${v}" autocomplete="off" maxlength="160">`:`<input ${at} type="${ty}" value="${v}" ${ty==='number'?'min="0" max="9999" inputmode="numeric"':ty==='text'||ty==='tel'?'maxlength="160" autocomplete="off"':''}>`}</label>`};
   const q=k==='publicador'?f.f.slice(3):k==='caixa'?f.f.slice(2,5):[];
-  D.innerHTML=`<form novalidate><h2>${f.tt||(id?'Editar ':k==='novidade'||f.fem?'Nova ':'Novo ')+f.t}</h2>${k==='atribuir'?`<p class="mut">${esc(old.nome)}</p>`:''}${f.f.filter(x=>!q.includes(x)).map(fl).join('')}${q.length?`<div class="f3">${q.map(fl).join('')}</div>`:''}${f.h?`<p class="mut">${f.h}</p>`:''}<p class="late" id="err" role="alert" hidden></p><div class="foot">${id&&!f.so?'<button type="button" class="btn d" data-adm data-x="del">Eliminar</button>':''}<button type="button" class="btn s" data-x="no">Cancelar</button><button class="btn" ${k==='acesso'?'':'data-w'}>${f.b||'Guardar'}</button></div></form>`;
+  D.innerHTML=`<form novalidate><h2>${f.tt||(id?'Editar ':k==='novidade'||f.fem?'Nova ':'Novo ')+f.t}</h2>${k==='atribuir'?`<p class="mut">${esc(old.nome)}</p>`:''}${f.f.filter(x=>!q.includes(x)).map(fl).join('')}${q.length?`<div class="f3">${q.map(fl).join('')}</div>`:''}${f.h?`<p class="mut">${f.h}</p>`:''}<p class="late" id="err" role="alert" hidden></p><div class="foot">${id&&!f.so?'<button type="button" class="btn d" data-adm data-x="del">Eliminar</button>':''}<button type="button" class="btn s" data-x="no">Cancelar</button><button class="btn" ${k==='acesso'||k==='meu'?'':'data-w'}>${f.b||'Guardar'}</button></div></form>`;
   aberto=ref;const fo=D.firstChild,err=(m,n)=>{$('#err').textContent=m;$('#err').hidden=false;n?.focus()};
   fo.onsubmit=e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(fo)),v={};
     for(const[n,l,ty,r]of f.f){v[n]=ty==='number'?int(raw[n]):raw[n].trim();if(r&&!v[n])return err('Falta preencher: '+l.toLowerCase()+'.',fo.elements[n])}
@@ -406,10 +475,10 @@ function form(ref,vals){const[k,id0]=ref.split(':'),f=F[k],id=k==='perfil'?'gera
     const atual=id&&S[f.c][id]||{},i=id||uid(),d=f.ok(v,atual,i,raw);if(typeof d==='string')return err(d);
     const dep=depois;depois='';if(!gravar(f.c,i,d))return;
     if(k==='pedido'&&!all('livros').some(l=>low(l.nome)===low(v.livro)))gravar('livros',uid(),{nome:v.livro,stock:null});
-    D.close();toast(dep?dep:k==='acesso'?'Pedido enviado ao administrador':k==='atribuir'?'Território atribuído a '+v.pub:'Guardado')};
+    D.close();toast(dep?dep:k==='meu'?'Pedido enviado':k==='acesso'?'Pedido enviado ao administrador':k==='atribuir'?'Território atribuído a '+v.pub:'Guardado')};
   fo.onclick=e=>{const x=e.target.dataset.x;if(x==='no')D.close();if(x==='del'){aberto=null;eliminar(f.c+':'+id)}};
   if(!D.open)D.showModal();if(!id||k==='atribuir')fo.querySelector('input')?.focus()}
-D.addEventListener('close',()=>{if(D.open)return;aberto=null;D.innerHTML=''});
+D.addEventListener('close',()=>{if(D.open)return;aberto=null;D.innerHTML='';if(view==='acessos'&&!porta)agendar()});
 D.addEventListener('mousedown',e=>{if(e.target===D&&!D.querySelector('form'))D.close()});
 const caixa=h=>{D.innerHTML=`<div class="in">${h}</div>`;if(!D.open)D.showModal()};
 
@@ -456,7 +525,15 @@ let copiado='';async function copiaDia(){if(copiado===iso()||modo==='ligar'||pap
 const urlMapa=(id,x)=>x.mapa==='doc'?(/^data:image\/jpeg;base64,[\w+/=]+$/.test(S.mapas[id]?.d||'')?S.mapas[id].d:''):/^[\w-]{8,64}$/.test(x.mapa||'')?'/_blob/'+x.mapa:'';
 const mudaEnt=(pid,f,mes=U.mes,g=gravar)=>{const p={id:pid,...S.publicadores[pid]},e=ent(p,mes);f(e);const t=KS.filter(k=>e[k]>0),rec=t.length>0&&t.every(k=>e.r[k]);
   g('entregas',mes+'_'+pid,{sn:e.sn,sg:e.sg,ma:e.ma,r:e.r,rec,em:rec?e.em||iso():'',mes,pub:pid})};
-const A={del:eliminar,delOk:eliminarOk,go:ir,abreMes(i){const[m,p]=i.split(':');U.mes=m;U.pubF='todos';U.pubQ=S.publicadores[p]?.nome||'';ir('publicacoes')},form,fechar:()=>D.close(),
+const A={trocaE(){modoE=modoE==='criar'?'entrar':'criar';render()},recarrega:()=>location.reload(),
+async esqueci(){const m=ses?.email||$('#f-ent [name=email]')?.value.trim();if(!m)return $('#e-ent').textContent='Escreva primeiro o seu e-mail.';
+  try{await fb.u.sendPasswordResetEmail(fb.au,m);toast('Se houver conta com esse e-mail, vai receber um link para escolher outra palavra-passe.')}catch(x){toast(ERR[x?.code]||'Não foi possível enviar o e-mail.')}},
+async sair(){if(pend.size&&!confirm('Há alterações por enviar que se podem perder. Sair mesmo assim?'))return;larga(soltaC);limpa();porta='abrir';render();
+  try{await fb.u.signOut(fb.au);await fb.f.terminate(fb.d);await fb.f.clearIndexedDbPersistence(fb.d)}catch{}location.hash='';location.reload()},
+convite(){copiar(`Já pode fazer os seus pedidos na aplicação Gestão Integrada.\n1. Abra ${location.origin+location.pathname}\n2. Toque em Criar conta e escreva o seu nome, e-mail e uma palavra-passe nova.\n3. Espere pela aprovação.`)},
+irmOk(id){let p=$('#irm-p').value,n=S.publicadores[p]?.nome;if(!p){n=S.registo[id].nome;if(pubs().some(x=>low(x.nome)===low(n)))return toast('Já existe um publicador com esse nome. Escolha-o na lista.');p=uid();if(!gravar('publicadores',p,{nome:n,grupo:'',tel:'',sn:0,sg:0,ma:0}))return}
+  if(gravar('equipa',id,{papel:'irmao',nome:n,pub:p})){D.close();toast(n+' já pode fazer pedidos')}},
+del:eliminar,delOk:eliminarOk,go:ir,abreMes(i){const[m,p]=i.split(':');U.mes=m;U.pubF='todos';U.pubQ=S.publicadores[p]?.nome||'';ir('publicacoes')},form,fechar:()=>D.close(),
 seg(i){const[k,v]=i.split(':');U[k]=v;render()},
 mes(i){const d=toD(U.mes);d.setMonth(d.getMonth()+ +i);U.mes=iso(d).slice(0,7);render()},
 repetir(){falha='';aviso();for(const k of pend.keys())enviar(k)},
@@ -493,7 +570,7 @@ document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)r
   if(id==='imp-o')importar(await f.text());
   if(id==='foto-o'||id==='scan-o'||id==='mapa-o'){let im;try{im=await createImageBitmap(f)}catch{return toast('Não consegui abrir essa imagem.')}
     const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
-    if(id==='mapa-o'){const nv=!!db,g=Math.min(1,(nv?1600:1000)/Math.max(im.width,im.height));c.width=im.width*g;c.height=im.height*g;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    if(id==='mapa-o'){const nv=!!db&&!FB,g=Math.min(1,(nv?1600:1000)/Math.max(im.width,im.height));c.width=im.width*g;c.height=im.height*g;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
       if(!permite('territorios',{})||ro)return toast('Só pode ver.');
       if(nv){toast('A guardar o mapa…');try{const as=await claude.use('assets');if(!as)throw 0;const b=await new Promise(k=>c.toBlob(k,'image/jpeg',.82)),up=await as.upload(b);if(!gravar('territorios',ter,{...S.territorios[ter],mapa:up.id}))return}catch{return toast('Não foi possível guardar o mapa.')}}
       else if(!gravar('mapas',ter,{d:c.toDataURL('image/jpeg',.6)})||!gravar('territorios',ter,{...S.territorios[ter],mapa:'doc'}))return;
