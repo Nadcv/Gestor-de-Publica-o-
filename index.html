@@ -1,1 +1,480 @@
-<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <meta name="description" content="Publication Order Management App">\n    <meta name="author" content="Nadcv">\n    <title>Publication Order Management</title>\n    <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n    <header>\n        <h1>Publication Order Management</h1>\n    </header>\n    <main>\n        <section id="orders">\n            <h2>Your Orders</h2>\n            <!-- Order management logic will go here -->\n        </section>\n        <button id="reportBtn">View Reports</button>\n        <div id="reportModal" class="modal">\n            <div class="modal-content">\n                <span class="close">&times;</span>\n                <h2>Reports</h2>\n                <!-- Report details will go here -->\n            </div>\n        </div>\n    </main>\n    <footer>\n        <p>&copy; 2026 Nadcv. All rights reserved.</p>\n    </footer>\n    <script src="script.js"></script>\n</body>\n</html>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Gestão Integrada</title>
+<meta name="claude:search" content="Aplicação de gestão de publicações para telemóvel e computador. Regista pedidos de livros, entregas mensais de revistas e manuais, stock de livros, territórios atribuídos e publicadores, com alertas do que falta entregar, acessos por pessoa, novidades, pesquisa e cópia de segurança. Aspeto de biblioteca digital: fundo claro, destaques roxos, mosaicos ilustrados e barra de navegação em baixo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gestão">
+<meta name="theme-color" content="#5636b8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131217);--bar:light-dark(#ececf0,#201e27);--soft:light-dark(#f4f3f8,#1d1b24);--line:light-dark(#dcdae4,#36323f);--ink:light-dark(#222027,#f0eef5);--mut:light-dark(#625f6c,#aaa5b5);--pri:light-dark(#5636b8,#b7a4ff);--fill:#5636b8;--deep:#38207f;--ok:light-dark(#1c7340,#74d398);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.2}h3{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
+.ro [data-w],.na [data-adm]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template:auto 1fr auto/minmax(0,1fr)}
+header{background:var(--bar);display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(18px,env(safe-area-inset-left,0px))}
+header h1{font-size:20px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:44px;display:grid;place-items:center;color:var(--pri);border-radius:50%;position:relative}
+.ic svg,nav svg,.btn svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;top:3px;right:1px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#c81e50;color:#fff;font:700 12px/19px "Noto Sans",sans-serif;text-align:center}
+main{overflow-y:auto;overscroll-behavior:contain;outline:0}
+#v{max-width:1120px;margin:auto;padding:0 max(18px,env(safe-area-inset-right,0px)) 40px max(18px,env(safe-area-inset-left,0px))}
+nav{background:var(--bar);display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;display:grid;justify-items:center;gap:2px;padding:5px 0;font-size:13px;color:var(--mut);border-radius:10px;letter-spacing:-.02em}
+nav button[aria-current]{color:var(--pri);font-weight:600}
+nav button[aria-current] svg{fill:color-mix(in srgb,var(--pri) 22%,transparent)}
+nav{order:3}main{order:2}
+@media(min-width:860px){
+#app{grid-template:auto 1fr/210px minmax(0,1fr)}header{grid-column:1/-1}
+nav{order:1;flex-direction:column;gap:4px;padding:16px 10px;grid-row:2}
+nav button{flex:none;display:flex;align-items:center;gap:14px;padding:8px 14px;font-size:15px;letter-spacing:0}
+nav button[aria-current]{background:color-mix(in srgb,var(--pri) 14%,transparent)}
+#v{padding-inline:32px}}
+.day{margin:0 -18px;padding:26px 18px;text-align:center;border-bottom:1px solid var(--line)}
+.day b{font-size:23px;color:var(--pri);line-height:1.2}.day p{margin-top:6px;font-size:17px}
+section{margin-top:28px}.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;min-height:44px}
+.lk{color:var(--pri);font-weight:500;padding:0 4px;text-align:right}
+.tiles{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:3px 18px;scrollbar-width:none}
+.tiles button{flex:0 0 132px;text-align:left;padding:0;font-size:14px;line-height:1.3;align-self:start}
+.tiles svg{display:block;width:100%;margin-bottom:6px}
+@media(min-width:860px){.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}
+.nums button{text-align:left;padding:0;font-size:14px;color:var(--mut);line-height:1.25;align-self:start}
+.nums b{display:block;font-size:34px;line-height:1.1;color:var(--pri);font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--line);margin:10px 0 6px}.bar i{display:block;height:100%;background:var(--fill)}
+:root[data-theme=dark] .bar i{background:var(--pri)}
+.row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;min-height:62px}
+.row>.tx{flex:1;text-align:left;padding:4px 0;overflow-wrap:anywhere}.tx b{display:block;font-weight:600}
+.ck{flex:none;width:44px;height:44px;display:grid;place-items:center;margin-left:-8px}
+.ck::before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid var(--mut)}
+.ck[aria-pressed=true]::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4'%3E%3Cpath d='M5 12.5l4.6 4.5L19 7.5'/%3E%3C/svg%3E")}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -18px;padding:14px 18px 10px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line)}
+.tools input,.tools select{flex:1 1 140px}.tools .btn{flex:1 0 auto}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:9px 12px;font-size:16px}
+.seg{display:flex;flex:1 1 100%;background:var(--soft);border-radius:8px;padding:3px}
+.seg button{flex:1;border-radius:6px;font-size:15px;padding:0 4px}.seg [aria-pressed=true]{background:var(--fill);color:#fff;font-weight:600}
+.btn{background:var(--fill);color:#fff;border-radius:8px;padding:0 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.s{background:var(--soft);color:var(--pri);border:1px solid var(--line)}.btn.d{background:none;color:var(--bad);padding:0 8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mon{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between}.mon b{font-size:19px;color:var(--pri)}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.tot div{font-size:14px;color:var(--mut)}.tot b{display:block;font-size:28px;line-height:1.15;color:var(--ink)}
+.ent{border-bottom:1px solid var(--line);padding:12px 0}.ent .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ent .tx{text-align:left;font-weight:600;padding:0;overflow-wrap:anywhere}
+.st{font-size:14px;font-weight:600;border-radius:22px;padding:0 14px;border:1px solid currentColor;color:var(--bad);white-space:nowrap}.st[aria-pressed=true]{color:var(--ok)}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mut);margin-top:4px}
+.step{display:flex;align-items:center;background:var(--soft);border-radius:8px;color:var(--ink);max-width:150px}
+.step button{flex:1;font-size:21px;color:var(--pri);padding:0;min-width:32px}.step b{min-width:20px;text-align:center;font-size:17px}
+@media(min-width:860px){.ent{display:grid;grid-template-columns:1fr 480px;align-items:center;gap:20px}.ent .qs{margin:0}}
+.ter{display:grid;grid-template-columns:58px 1fr auto;gap:14px;border-bottom:1px solid var(--line);padding:14px 0}
+.num{height:58px;display:grid;place-items:center;background:var(--fill);color:#fff;font-size:21px;font-weight:700}.num.out{background:var(--bar);color:var(--pri)}
+.ter .tx{text-align:left;padding:0;min-height:0}.ter .acts{margin-top:8px}.late{color:var(--bad);font-weight:600}
+.empty{text-align:center;padding:44px 12px;color:var(--mut)}.empty svg{width:120px;display:block;margin:0 auto 14px}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}.empty .btn{margin-top:14px}
+.got{width:100%;max-width:150px;font-size:13px;font-weight:600;color:var(--bad);padding:0;border:1px solid var(--line);border-radius:8px;margin-top:6px}.got[aria-pressed=true]{color:var(--ok)}
+a.btn{text-decoration:none;min-height:44px}.row>.btn{flex:none;padding:0 14px}.row select{flex:none;width:150px}
+.box{background:var(--soft);border-radius:10px;padding:16px;margin-top:18px}.box .acts{margin-top:10px}ol{margin:8px 0 0;padding-left:22px;max-width:65ch}li{margin-bottom:6px}
+.ter .lixo{margin-top:-10px;align-self:start}.lixo{flex:none;width:44px;display:grid;place-items:center;color:var(--bad);border-radius:50%}.lixo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ent .top .tx{flex:1}.chk{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400}.chk input{width:22px;min-height:22px;flex:none}.btn.x{background:#b3261e}
+.news{padding:14px 0;border-bottom:1px solid var(--line)}.news p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px;max-width:70ch}
+.me{display:flex;align-items:center;gap:16px;padding:22px 0}.av{width:72px;height:72px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:600;object-fit:cover;flex:none}
+.sync{font-size:14px;padding:8px 18px;background:#7a2d00;color:#fff;text-align:center}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(520px,100%);max-width:100%;max-height:92%;margin:auto auto 0;border-radius:16px 16px 0 0}
+dialog::backdrop{background:#120a2a99}@media(min-width:620px){dialog{margin:auto;border-radius:12px}}
+dialog form,dialog .in{padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}label input,label select,label textarea{font-weight:400}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.foot{display:flex;gap:8px;justify-content:flex-end}.foot .d{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2b2733;color:#fff;border-radius:8px;padding:4px 16px;display:flex;align-items:center;gap:10px;z-index:9;width:max-content;max-width:calc(100% - 32px);min-height:46px}
+#toast button{color:#cdbfff;font-weight:700}
+.qr svg{width:210px;height:210px;background:#fff;padding:10px;margin:auto;display:block}
+</style>
+<div id="app">
+<header><h1 id="ttl">Gestão Integrada</h1>
+<button class="ic" data-a="go" data-id="alertas" aria-label="Alertas"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.6 2H4.400zM10 20.500h4"/></svg><i class="dot" id="nd" hidden></i></button>
+<button class="ic" data-a="go" data-id="pesquisa" aria-label="Pesquisar"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button>
+<button class="ic" data-a="go" data-id="mais" aria-label="Definições e mais"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg><i class="dot" id="ad" hidden></i></button>
+<claude-share></claude-share></header>
+<nav id="nav" aria-label="Secções"></nav>
+<main id="main" tabindex="-1"><div class="sync" id="sync" role="status" hidden></div><div id="v"><p class="empty">A abrir os seus dados…</p></div></main>
+</div>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<datalist id="dl-pub"></datalist><datalist id="dl-liv"></datalist>
+<script>
+{
+const VERSAO='1.2', NOTAS=['Versão 1.2: botão para eliminar pedidos, territórios, livros e pessoas em cada linha, com confirmação e opção de anular.','Versão 1.1: administrador e acessos por pessoa, alertas com dias de espera, entrega marcada publicação a publicação, aviso por WhatsApp e instalação no ecrã principal.','Primeira versão: pedidos, entregas, territórios, livros, publicadores, novidades e cópia de segurança.'];
+const COLS=['publicadores','entregas','livros','pedidos','territorios','novidades','config','equipa','registo'], DADOS=COLS.slice(0,7);
+const ITEM={sn:'Sentinela, letra normal',sg:'Sentinela, letra grande',ma:'Manual de Atividades'}, PAPEL={admin:'Administrador',colab:'Colaborador',ver:'Só consulta'};
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const low=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const p2=n=>String(n).padStart(2,'0'), iso=(d=new Date)=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const toD=s=>{const[a,m,d]=String(s).split('-').map(Number);return new Date(a,m-1,d||1)};
+const fD=s=>/^\d{4}-\d\d-\d\d/.test(s||'')?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'sem data';
+const fM=m=>toD(m).toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
+const cap=s=>s[0].toUpperCase()+s.slice(1), int=v=>Math.max(0,Math.min(9999,parseInt(v)||0));
+const dias=s=>Math.round((toD(iso())-toD(s))/864e5), pl=(n,a,b)=>n+' '+(n===1?a:b);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+/* ---------- dados ---------- */
+const S=Object.fromEntries(COLS.map(c=>[c,{}])), pend=new Map();
+let quem=false, db=null, modo='ligar', ro=false, falha='';
+const all=c=>Object.entries(S[c]).map(([id,d])=>({id,...d}));
+const byN=(a,b)=>String(a.nome).localeCompare(String(b.nome),'pt',{sensitivity:'base',numeric:true});
+const pubs=()=>all('publicadores').sort(byN);
+const cfg=()=>S.config.geral||{};
+let dono=false, eu='';
+const papel=()=>modo==='local'||dono?'admin':PAPEL[S.equipa[eu]?.papel]?S.equipa[eu].papel:'ver';
+const meuNome=()=>dono||modo==='local'?cfg().nome||'':S.registo[eu]?.nome||'';
+const permite=(c,d)=>{const p=papel();return c==='registo'||(c==='equipa'?dono:p==='admin'||(p==='colab'&&d&&!['novidades','config'].includes(c)))};
+function papeis(){document.body.classList.toggle('ro',ro||papel()==='ver');document.body.classList.toggle('na',ro||papel()!=='admin')}
+function gravar(c,id,data){
+  if(modo==='ligar'){toast('Ainda a ligar. Tente de novo daqui a uns segundos.');return false}
+  if(ro||!permite(c,data)){toast(papel()==='ver'||ro?'Só pode ver. Peça ao administrador acesso para editar.':'Só o administrador pode fazer isto.');return false}
+  if(data)S[c][id]=data;else delete S[c][id];
+  if(modo==='local'){if(!ls.set('gi-data',S))toast('Este navegador não deixa guardar. Exporte uma cópia de segurança.')}
+  else{const k=c+'/'+id,p=pend.get(k)||{};p.v=data;p.n=(p.n||0)+1;pend.set(k,p);clearTimeout(p.t);if(!p.run)p.t=setTimeout(()=>enviar(k),300)}
+  agendar();return true}
+async function enviar(k,tent=0){const p=pend.get(k);if(!p)return;p.run=true;const n=p.n;
+  try{await(p.v?db.doc(k).set(p.v):db.doc(k).delete());
+    if(p.n!==n)return enviar(k);pend.delete(k);if(!pend.size&&falha==='g'){falha='';aviso()}}
+  catch(e){if(tent<5&&!['invalid_argument','quota_exceeded','revoked'].includes(e?.code))return setTimeout(()=>enviar(k,tent+1),1000*2**tent+Math.random()*500);
+    if(e?.code==='invalid_argument'){pend.delete(k);const c=k.split('/')[0];try{const q=await db.collection(c).get();S[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}catch{}
+      toast('Não ficou guardado: o seu convite só permite ver. Peça ao administrador para o mudar.');return agendar()}
+    p.run=false;falha='g';aviso()}}
+function aviso(){const t={l:'Sem ligação aos dados partilhados. O que vê pode estar desatualizado.',g:'Há alterações por guardar.'}[falha];
+  $('#sync').hidden=!t;$('#sync').innerHTML=t?esc(t)+(falha==='g'?' <button data-a="repetir" style="color:#fff;text-decoration:underline">Tentar de novo</button>':''):''}
+function local(){modo='local';papeis();const d=ls.get('gi-data',{});for(const c of COLS)S[c]=d[c]||{};agendar()}
+async function ligar(){
+  if(!window.claude?.use)return local();
+  const lento=setTimeout(()=>{falha='l';aviso()},10000);
+  try{db=await claude.use('db')}catch{}
+  if(!db){clearTimeout(lento);falha='';aviso();return local()}
+  papeis();
+  (async()=>{let u=null;try{u=await claude.use('user')}catch{}
+    try{dono=u?await u.isOwner():ls.get('gi-dono',false);if(u)ls.set('gi-dono',dono);eu=(await u?.id())||''}catch{}
+    if(!eu){eu=ls.get('gi-eu','')||'ap-'+uid();ls.set('gi-eu',eu)}
+    try{if(u&&await u.can('data.write')===false)ro=true}catch{}
+    quem=true;papeis();agendar()})();
+  const chegou=new Set,certo=new Set;
+  for(const c of COLS)db.collection(c).onSnapshot(s=>{
+    const n={};for(const d of s.docs)n[d.id]=d.data();
+    for(const[k,p]of pend){const[cc,id]=k.split('/');if(cc===c){if(p.v)n[id]=p.v;else delete n[id]}}
+    S[c]=n;papeis();chegou.add(c);if(!s.metadata.fromCache)certo.add(c);
+    if(certo.size===COLS.length){clearTimeout(lento);if(falha==='l'){falha='';aviso()}modo='nuvem'}
+    if(chegou.size===COLS.length)agendar()
+  },()=>{clearTimeout(lento);falha='l';aviso()});
+}
+addEventListener('beforeunload',e=>{if(pend.size)e.preventDefault()});
+
+/* ---------- desenhos ---------- */
+const art=k=>{const P='#5636b8',D='#38207f',L='#b9a8f0',W='#f4f0ff',Y='#f2b84b',g={
+pedido:`<rect width="120" height="120" fill="${L}"/><path d="M34 30h52v90H34z" fill="${D}"/><path d="M41 40h38v80H41z" fill="${W}"/><rect x="48" y="24" width="24" height="13" rx="3" fill="${Y}"/><path d="M48 56h24M48 69h24M48 82h16" stroke="${P}" stroke-width="5"/>`,
+revista:`<rect width="120" height="120" fill="${P}"/><path d="M50 26l46 9-15 76-46-9z" fill="${D}"/><path d="M25 32l47-6 10 77-47 6z" fill="${W}"/><path d="M31 48l36-5 4 31-36 5z" fill="${L}"/><circle cx="59" cy="55" r="6" fill="${Y}"/><path d="M36 79l11-14 9 8 6-5 9 6z" fill="${P}"/><path d="M38 90l29-4" stroke="${D}" stroke-width="4"/>`,
+mapa:`<rect width="120" height="120" fill="${D}"/><path d="M14 34l30-10v72l-30 10zM76 34l30-10v72l-30 10z" fill="${W}"/><path d="M44 24l32 10v72L44 96z" fill="${L}"/><path d="M14 80c24-20 36 8 54-12s22-16 38-14" fill="none" stroke="${P}" stroke-width="7"/><path d="M62 66S46 50 46 39a16 16 0 0132 0c0 11-16 27-16 27z" fill="${Y}"/><circle cx="62" cy="39" r="6" fill="${D}"/>`,
+livros:`<rect width="120" height="120" fill="#ddd4fa"/><path d="M0 98h120v22H0z" fill="${L}"/><path d="M20 34h20v64H20z" fill="${P}"/><path d="M42 24h15v74H42z" fill="${Y}"/><path d="M59 40h23v58H59z" fill="${D}"/><path d="M85 44l17-4 13 56-17 4z" fill="${P}"/><path d="M20 46h20M59 54h23M59 84h23" stroke="${W}" stroke-width="4"/>`,
+pessoa:`<rect width="120" height="120" fill="${P}"/><circle cx="84" cy="50" r="15" fill="${L}"/><path d="M58 120c0-32 10-46 26-46s28 14 28 46z" fill="${L}"/><circle cx="46" cy="46" r="19" fill="${W}"/><path d="M10 120c0-36 14-48 36-48s36 12 36 48z" fill="${W}"/><path d="M34 92h26v28H34z" fill="${Y}"/>`};
+return`<svg viewBox="0 0 120 120" aria-hidden="true">${g[k]}</svg>`};
+const NAV=[['inicio','Início','<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>'],['pedidos','Pedidos','<path d="M6 5h12v16H6zM9 3h6v4H9zM9 11h6M9 15h6"/>'],['publicacoes','Publicações','<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13"/>'],['territorios','Territórios','<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>'],['livros','Livros','<path d="M5 4h4v16H5zM9 7h4v13H9zM14 7.500l3.600-1L21 19l-3.600 1z"/>']];
+$('#nav').innerHTML=NAV.map(([k,t,i])=>`<button data-a="go" data-id="${k}"><svg viewBox="0 0 24 24">${i}</svg>${t}</button>`).join('');
+
+/* ---------- vistas ---------- */
+let view='inicio', drawn='', t=0;
+const U={ped:'pend',pedMes:'',pedQ:'',mes:iso().slice(0,7),pubF:'todos',pubQ:'',terE:'',terP:'',terQ:'',livQ:'',pesQ:'',puQ:''};
+const has=(q,...f)=>!q||f.some(x=>low(x).includes(low(q)));
+const vazio=(a,b,c,act,txt)=>`<div class="empty">${art(a)}<b>${b}</b>${c}${act?`<br><button class="btn" data-w data-a="form" data-id="${act}">${txt}</button>`:''}</div>`;
+const inp=(k,ph)=>`<input id="q-${k}" data-u="${k}" type="search" placeholder="${ph}" aria-label="${ph}" value="${esc(U[k])}">`;
+const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-a="seg" data-id="${k}:${v}" aria-pressed="${U[k]===v}">${l}</button>`).join('')}</div>`;
+const KS=['sn','sg','ma'];
+const ent=(p,m)=>{const e=S.entregas[m+'_'+p.id]||{},o={r:{},em:e.em||''};for(const k of KS){o[k]=e[k]??p[k]??0;o.r[k]=e.r?!!e.r[k]:!!e.rec}
+  o.tem=KS.filter(k=>o[k]>0);o.falta=o.tem.filter(k=>!o.r[k]);o.rec=o.tem.length>0&&!o.falta.length;return o};
+const ha=n=>n<=0?'hoje':n===1?'há 1 dia':`há ${n} dias`, limP=()=>+cfg().diasPed||14, velho=o=>!o.ok&&o.data&&dias(o.data)>=limP();
+const pend0=()=>all('pedidos').filter(o=>!o.ok).sort((a,b)=>String(a.data).localeCompare(b.data));
+const faltas=()=>{const h=iso().slice(0,7),ms=[...new Set([h,...Object.values(S.entregas).map(e=>e.mes).filter(m=>m&&m<h)])].sort(),R=[];
+  for(const p of pubs())for(const m of ms){if(m!==h&&!S.entregas[m+'_'+p.id])continue;const e=ent(p,m);if(e.falta.length)R.push({p,m,k:e.falta,e})}return R};
+const semStock=()=>all('livros').map(l=>({l,n:pend0().filter(o=>low(o.livro)===low(l.nome)).reduce((s,o)=>s+(o.qtd||1),0)})).filter(x=>x.l.stock!=null&&x.n>x.l.stock);
+const mensagem=nome=>{const a=faltas().filter(x=>low(x.p.nome)===low(nome)).map(x=>`- ${x.k.map(k=>ITEM[k]).join('; ')} (${fM(x.m)})`),b=pend0().filter(o=>low(o.nome)===low(nome)).map(o=>`- ${o.livro}${o.qtd>1?' × '+o.qtd:''}, pedido em ${fD(o.data)}`);
+  return`Olá, ${nome}. Tenho isto registado como ainda por entregar:\n${[...a,...b].join('\n')}\nJá recebeu? Se não, trato disso consigo.`};
+const avisar=nome=>{let t=String(all('publicadores').find(p=>low(p.nome)===low(nome))?.tel||'').replace(/\D/g,'').replace(/^00/,'');if(t.length===9)t='351'+t;
+  return t.length>9?`<a class="btn s" data-w target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(mensagem(nome))}">WhatsApp</a>`:`<button class="btn s" data-w data-a="msg" data-id="${esc(nome)}">Copiar aviso</button>`};
+const noMes=m=>pubs().map(p=>({p,e:ent(p,m)}));
+const conta=l=>l.filter(x=>x.e.sn+x.e.sg+x.e.ma>0);
+const lixo=(c,id,n)=>`<button class="lixo" data-adm data-a="del" data-id="${c}:${esc(id)}" aria-label="Eliminar ${esc(n)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button>`;
+const pedRow=o=>`<div class="row"><button class="ck" data-a="pedOk" data-id="${esc(o.id)}" aria-pressed="${!!o.ok}" aria-label="${o.ok?'Reabrir':'Concluir'} pedido de ${esc(o.nome)}"></button><button class="tx" data-a="form" data-id="pedido:${esc(o.id)}"><b>${esc(o.livro)}${o.qtd>1?' × '+esc(o.qtd):''}</b><span class="mut">${esc(o.nome)}, ${fD(o.data)}${o.ok?', entregue '+fD(o.em):o.data?` <span class="${velho(o)?'late':''}">(${ha(dias(o.data))})</span>`:''}${o.por?'<br>Registado por '+esc(o.por):''}${o.nota?'<br>'+esc(o.nota):''}</span></button>${lixo('pedidos',o.id,'pedido de '+o.nome)}</div>`;
+const meses=()=>(+cfg().prazo||4), tarde=x=>x.pub&&x.desde&&dias(x.desde)>meses()*30.4;
+const terRow=x=>`<div class="ter"><div class="num ${x.pub?'out':''}">${esc(x.numero||'–')}</div><div><button class="tx" data-a="form" data-id="territorio:${esc(x.id)}"><b>${esc(x.nome)}</b>${x.desc?`<span class="mut">${esc(x.desc)}</span>`:''}</button><p class="mut">${x.pub?`Com ${esc(x.pub)} desde ${fD(x.desde)} <span class="${tarde(x)?'late':''}">(${pl(dias(x.desde),'dia','dias')})</span>`:'Disponível'+(x.volta?', devolvido em '+fD(x.volta):'')}</p><div class="acts">${x.pub?`<button class="btn s" data-w data-a="devolver" data-id="${esc(x.id)}">Devolver</button>`:`<button class="btn" data-w data-a="form" data-id="atribuir:${esc(x.id)}">Atribuir</button>`}<button class="btn s" data-a="hist" data-id="${esc(x.id)}">Histórico</button></div></div>${lixo('territorios',x.id,'território '+x.nome)}</div>`;
+const newsRow=n=>`<article class="news"><h3>${esc(n.titulo)}</h3><span class="mut">${fD(n.data)}${n.autor?', '+esc(n.autor):''}</span><p>${esc(n.texto)}</p><button class="lk" data-adm data-a="form" data-id="novidade:${esc(n.id)}">Editar</button></article>`;
+const news=()=>all('novidades').sort((a,b)=>(b.ts||0)-(a.ts||0));
+const livRow=l=>{const n=all('pedidos').filter(o=>!o.ok&&low(o.livro)===low(l.nome)).reduce((s,o)=>s+(o.qtd||1),0);
+  return`<div class="row"><button class="tx" data-a="form" data-id="livro:${esc(l.id)}"><b>${esc(l.nome)}</b><span class="mut">${n?pl(n,'exemplar pedido','exemplares pedidos'):'Sem pedidos pendentes'}${n&&l.stock!=null&&l.stock<n?` <span class="late">faltam ${n-l.stock}</span>`:''}</span></button>${l.stock==null?`<button class="lk" data-w data-a="form" data-id="livro:${esc(l.id)}">Indicar stock</button>`:`<div class="step" style="width:124px"><button data-a="stock" data-id="${esc(l.id)}:-1" aria-label="Menos um">−</button><b>${esc(l.stock)}</b><button data-a="stock" data-id="${esc(l.id)}:1" aria-label="Mais um">+</button></div>`}${lixo('livros',l.id,l.nome)}</div>`};
+const pubRow=p=>`<div class="row"><button class="tx" data-a="form" data-id="publicador:${esc(p.id)}"><b>${esc(p.nome)}</b><span class="mut">${p.grupo?'Grupo '+esc(p.grupo)+'. ':''}Normal ${esc(p.sn||0)}, grande ${esc(p.sg||0)}, manual ${esc(p.ma||0)} por mês</span></button>${lixo('publicadores',p.id,p.nome)}</div>`;
+const more=(t,b)=>`<div class="tools">${t}</div><div id="ls">${b}</div>`;
+
+const V={
+inicio:{t:'Início',f(){
+  const d=new Date,ped=all('pedidos'),pe=ped.filter(o=>!o.ok).sort((a,b)=>String(a.data).localeCompare(b.data)),m=iso().slice(0,7),es=conta(noMes(m)),ok=es.filter(x=>x.e.rec).length,ter=all('territorios'),out=ter.filter(x=>x.pub),por={};
+  for(const x of out)por[x.pub]=(por[x.pub]||0)+1;
+  const at=out.filter(tarde).length,ns=news(),mx=Math.max(1,...Object.values(por));
+  const frase=[pe.length&&pl(pe.length,'pedido pendente','pedidos pendentes'),es.length-ok&&pl(es.length-ok,'entrega por fazer','entregas por fazer'),at&&pl(at,'território em atraso','territórios em atraso')].filter(Boolean);
+  return`<div class="day"><b>${cap(d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))}</b><p>${esc(frase.join(', '))||(ped.length+es.length+ter.length?'Está tudo em dia.':'Comece pelo acesso rápido ou importe os dados antigos nas definições.')}</p></div>
+  ${quem&&papel()==='ver'?`<div class="box"><h3>${ro?'Tem acesso só para ver':S.registo[eu]?'Pedido de acesso enviado':'Está só a ver'}</h3><p>${ro?'Para registar dados, peça ao administrador para mudar o seu convite.':S.registo[eu]?'O administrador ainda tem de escolher o que pode fazer.':'Diga quem é para o administrador lhe dar acesso.'}</p>${ro||S.registo[eu]?'':'<div class="acts"><button class="btn" data-a="form" data-id="acesso">Pedir acesso</button></div>'}</div>`:''}
+  <section data-w><div class="hd"><h2>Acesso rápido</h2></div><div class="tiles">${[['pedido','Novo pedido','form','pedido'],['revista','Entregas do mês','go','publicacoes'],['mapa','Atribuir território','go','territorios'],['livros','Adicionar livro','form','livro'],['pessoa','Novo publicador','form','publicador']].map(([i,x,a,id])=>`<button data-a="${a}" data-id="${id}">${art(i)}${x}</button>`).join('')}</div></section>
+  <section><div class="hd"><h2>Resumo</h2></div><div class="nums">${[[ped.length,'Pedidos','pedidos'],[pe.length,'Pendentes','pedidos'],[out.length,'Territórios atribuídos','territorios'],[pubs().length,'Publicadores','publicadores'],[all('livros').length,'Livros','livros'],[faltas().length+pe.filter(velho).length+at+semStock().length,'Alertas','alertas']].map(([n,l,g])=>`<button data-a="go" data-id="${g}"><b>${n}</b>${l}</button>`).join('')}</div></section>
+  <div class="two"><section><div class="hd"><h2>Entregas de ${d.toLocaleDateString('pt-PT',{month:'long'})}</h2><button class="lk" data-a="go" data-id="publicacoes">Abrir</button></div>${es.length?`<div class="bar"><i style="width:${ok/es.length*100}%"></i></div><p>${ok} de ${es.length} já receberam</p>`:'<p class="mut">Ainda ninguém tem quantidades marcadas.</p>'}</section>
+  <section><div class="hd"><h2>Territórios por publicador</h2></div>${out.length?Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<p style="display:flex;justify-content:space-between"><span>${esc(n)}</span><b>${c}</b></p><div class="bar" style="margin:2px 0 10px;height:8px"><i style="width:${c/mx*100}%"></i></div>`).join(''):'<p class="mut">Nenhum território atribuído neste momento.</p>'}</section>
+  <section><div class="hd"><h2>Pedidos pendentes</h2><button class="lk" data-a="go" data-id="pedidos">Ver todos</button></div>${pe.slice(0,5).map(pedRow).join('')||'<p class="mut">Nenhum pedido por entregar.</p>'}</section>
+  <section><div class="hd"><h2>Novidades</h2><button class="lk" data-a="go" data-id="novidades">Ver todas</button></div>${ns.slice(0,2).map(newsRow).join('')||'<p class="mut">Os avisos que publicar aparecem aqui para todos.</p>'}</section></div>`}},
+pedidos:{t:'Pedidos',s(){const ms=[...new Set(all('pedidos').map(o=>String(o.data||'').slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)))].sort().reverse();
+  return seg('ped',[['todos','Todos'],['pend','Pendentes'],['ok','Concluídos']])+`<select id="q-pedMes" data-u="pedMes" aria-label="Mês"><option value="">Todos os meses</option>${ms.map(m=>`<option value="${m}" ${m===U.pedMes?'selected':''}>${cap(fM(m))}</option>`).join('')}</select>`+inp('pedQ','Nome ou livro')+'<button class="btn" data-w data-a="form" data-id="pedido">Novo pedido</button>'},
+  l(){const l=all('pedidos').filter(o=>(U.ped==='todos'||!!o.ok===(U.ped==='ok'))&&(!U.pedMes||String(o.data).startsWith(U.pedMes))&&has(U.pedQ,o.nome,o.livro)).sort((a,b)=>String(b.data).localeCompare(a.data));
+  return l.length?l.map(pedRow).join('')+'<div class="acts"><button class="btn s" data-a="copPed">Copiar lista para enviar</button></div>':vazio('pedido','Sem pedidos aqui','Mude os filtros ou registe um pedido.','pedido','Novo pedido')}},
+publicacoes:{t:'Publicações',s:()=>`<div class="mon"><button class="ic" data-a="mes" data-id="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${cap(fM(U.mes))}</b><button class="ic" data-a="mes" data-id="1" aria-label="Mês seguinte"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`+seg('pubF',[['todos','Todos'],['falta','Por entregar'],['rec','Receberam']])+inp('pubQ','Nome do publicador')+'<button class="btn" data-w data-a="form" data-id="publicador">Adicionar</button>',
+  l(){const td=noMes(U.mes),l=td.filter(x=>(U.pubF==='todos'||(U.pubF==='rec'?x.e.rec:!x.e.rec&&x.e.sn+x.e.sg+x.e.ma>0))&&has(U.pubQ,x.p.nome)),s=k=>td.reduce((a,x)=>a+x.e[k],0);
+  if(!td.length)return vazio('revista','Ainda não há publicadores','Adicione o primeiro com as quantidades que recebe todos os meses.','publicador','Adicionar publicador');
+  return`<div class="tot"><div><b>${s('sn')}</b>Sentinela normal</div><div><b>${s('sg')}</b>Sentinela grande</div><div><b>${s('ma')}</b>Manual</div></div>`+
+  (l.map(({p,e})=>`<div class="ent"><div class="top"><button class="tx" data-a="form" data-id="publicador:${esc(p.id)}">${esc(p.nome)}</button><button class="st" data-a="rec" data-id="${esc(p.id)}" aria-pressed="${e.rec}">${e.rec?'Recebeu tudo':e.tem.length?'Falta entregar':'Sem publicações'}</button>${lixo('publicadores',p.id,p.nome)}</div><div class="qs">${[['sn','Normal'],['sg','Grande'],['ma','Manual']].map(([k,n])=>`<div>${n}<div class="step"><button data-a="qt" data-id="${esc(p.id)}:${k}:-1" aria-label="${n}, menos um">−</button><b>${esc(e[k])}</b><button data-a="qt" data-id="${esc(p.id)}:${k}:1" aria-label="${n}, mais um">+</button></div>${e[k]>0?`<button class="got" data-a="got" data-id="${esc(p.id)}:${k}" aria-pressed="${e.r[k]}">${e.r[k]?'✓ Recebeu':'Não recebeu'}</button>`:''}</div>`).join('')}</div></div>`).join('')||'<p class="empty">Ninguém com estes filtros.</p>')+
+  '<div class="acts"><button class="btn s" data-a="copEnt">Copiar totais para enviar</button></div>'}},
+territorios:{t:'Territórios',s:()=>seg('terE',[['','Todos'],['livre','Disponíveis'],['fora','Atribuídos'],['tarde','Atrasados']])+`<select id="q-terP" data-u="terP" aria-label="Publicador"><option value="">Todos os publicadores</option>${[...new Set(all('territorios').map(x=>x.pub).filter(Boolean))].sort().map(n=>`<option ${n===U.terP?'selected':''}>${esc(n)}</option>`).join('')}</select>`+inp('terQ','Nome ou número')+'<button class="btn s" data-a="scan">Ler código</button><button class="btn" data-w data-a="form" data-id="territorio">Novo</button><input type="file" id="scan-o" accept="image/*" capture="environment" hidden>',
+  l(){const l=all('territorios').filter(x=>(!U.terE||(U.terE==='livre'?!x.pub:U.terE==='fora'?x.pub:tarde(x)))&&(!U.terP||x.pub===U.terP)&&has(U.terQ,x.nome,x.numero,x.desc)).sort((a,b)=>String(a.numero||'').localeCompare(String(b.numero||''),'pt',{numeric:true}));
+  return l.map(terRow).join('')||vazio('mapa','Sem territórios aqui','Mude os filtros ou crie um território.','territorio','Novo território')}},
+livros:{t:'Livros',s:()=>inp('livQ','Procurar livro')+'<button class="btn" data-w data-a="form" data-id="livro">Adicionar</button>',
+  l:()=>all('livros').filter(l=>has(U.livQ,l.nome)).sort(byN).map(livRow).join('')||vazio('livros','Sem livros aqui','Junte ao acervo os livros que costuma pedir.','livro','Adicionar livro')},
+publicadores:{t:'Publicadores',s:()=>inp('puQ','Procurar publicador')+'<button class="btn" data-w data-a="form" data-id="publicador">Adicionar</button>',
+  l:()=>pubs().filter(p=>has(U.puQ,p.nome,p.grupo)).map(pubRow).join('')||vazio('pessoa','Sem publicadores aqui','Adicione as pessoas a quem entrega publicações.','publicador','Adicionar publicador')},
+pesquisa:{t:'Pesquisar',s:()=>inp('pesQ','Procurar em tudo'),l(){const q=U.pesQ;if(!q.trim())return'<p class="empty">Escreva um nome, livro ou território.</p>';
+  const g=[['Pedidos',all('pedidos').filter(o=>has(q,o.nome,o.livro,o.nota)).map(pedRow)],['Publicadores',pubs().filter(p=>has(q,p.nome,p.grupo)).map(pubRow)],['Territórios',all('territorios').filter(x=>has(q,x.nome,x.numero,x.desc,x.pub)).map(terRow)],['Livros',all('livros').filter(x=>has(q,x.nome)).map(livRow)],['Novidades',news().filter(n=>has(q,n.titulo,n.texto)).map(newsRow)]].filter(x=>x[1].length);
+  return g.map(([n,r])=>`<section><h2>${n}</h2>${r.slice(0,50).join('')}</section>`).join('')||`<p class="empty">Nada encontrado para “${esc(q)}”.</p>`}},
+novidades:{t:'Novidades',f(){return`<section data-adm><button class="btn" data-a="form" data-id="novidade">Publicar novidade</button></section><section><h2>Avisos</h2>${news().map(newsRow).join('')||'<p class="mut" style="margin-top:8px">Ainda não há avisos. O que publicar aqui aparece a todas as pessoas com acesso.</p>'}</section><section><h2>Versão ${VERSAO} da aplicação</h2>${NOTAS.map(n=>`<p style="margin-top:8px">${n}</p>`).join('')}</section>`}},
+mais:{t:'Definições',f(){const ad=dono||modo==='local',c=ad?cfg():{nome:meuNome(),congregacao:cfg().congregacao},n=c.nome||'Sem nome';
+  return`<div class="me">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(c.foto||'')?`<img class="av" src="${c.foto}" alt="">`:`<div class="av">${esc(n.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase())}</div>`}<div><h2>${esc(n)}</h2><p class="mut">${PAPEL[papel()]}${c.funcao?', '+esc(c.funcao):''}<br>${esc(c.congregacao||'Congregação ou grupo por indicar')}</p></div></div>
+  <div class="acts" style="margin:0" data-adm><button class="btn s" data-a="form" data-id="perfil">Perfil e prazos</button><button class="btn s" data-a="foto">Mudar foto</button><input type="file" id="foto-o" accept="image/*" hidden></div>
+  <section><h2>Gerir</h2>${[['publicadores','Publicadores',pubs().length+' registados'],['alertas','Alertas','Quem não recebeu e pedidos à espera'],['acessos','Acessos','Administrador e pessoas convidadas'],['novidades','Novidades','Avisos e versão da aplicação']].map(([g,a,b])=>`<div class="row"><button class="tx" data-a="go" data-id="${g}"><b>${a}</b><span class="mut">${b}</span></button></div>`).join('')}</section>
+  <section><h2>Cópia de segurança</h2><p class="mut" style="margin-top:4px">Guarde uma cópia de vez em quando. Também aceita o ficheiro JSON da aplicação antiga.</p><div class="acts"><button class="btn" data-a="exp">Exportar JSON</button><button class="btn s" data-adm data-a="imp">Importar JSON</button><input type="file" id="imp-o" accept=".json,application/json" hidden></div></section>
+  <section><h2>Instalar</h2><ol><li><b>iPhone:</b> abra o link no Safari, toque em Partilhar e em “Adicionar ao ecrã principal”.</li><li><b>Android:</b> abra o link no Chrome, toque nos três pontos e em “Adicionar ao ecrã principal”.</li><li><b>PC:</b> ${pcOk?'use o botão abaixo.':''+(window.claude?.use?'abra esta página na aplicação Claude para computador; o botão de instalar aparece aqui.':'no Chrome ou Edge, use o ícone Instalar na barra do endereço.')}</li></ol>${pcOk?'<div class="acts"><button class="btn s" data-a="instalar">Instalar no PC</button></div>':''}</section>
+  <section><p class="mut">${{nuvem:'Os dados ficam guardados na sua conta e iguais em todos os aparelhos.',local:'Os dados estão guardados só neste aparelho. Abra a aplicação com sessão iniciada para os ter em todo o lado.',ligar:'A ligar aos seus dados…'}[modo]}</p></section>`}}};
+
+const alPed=()=>pend0().map(o=>`<div class="row"><button class="tx" data-a="form" data-id="pedido:${esc(o.id)}"><b>${esc(o.nome)}</b><span class="mut">${esc(o.livro)}${o.qtd>1?' × '+esc(o.qtd):''}. ${o.data?`Pedido em ${fD(o.data)}, <span class="${velho(o)?'late':''}">${ha(dias(o.data))}</span>`:'Sem data'}</span></button>${avisar(o.nome)}</div>`).join('');
+const resumo=()=>{const h=iso().slice(0,7),f=faltas(),g=k=>f.filter(x=>x.k.includes(k)).map(x=>`- ${x.p.nome}${x.m!==h?' ('+fM(x.m)+')':''}`),b=KS.map(k=>[ITEM[k],g(k)]).filter(x=>x[1].length),o=pend0(),t=all('territorios').filter(tarde);
+  return`Por tratar em ${fD(iso())}\n`+b.map(([n,l])=>`\nNão receberam ${n} (${l.length}):\n${l.join('\n')}\n`).join('')+(o.length?`\nPedidos à espera (${o.length}):\n${o.map(x=>`- ${x.nome}: ${x.livro}, ${ha(dias(x.data))}`).join('\n')}\n`:'')+(t.length?`\nTerritórios em atraso (${t.length}):\n${t.map(x=>`- ${x.numero||''} ${x.nome}, com ${x.pub}, ${ha(dias(x.desde))}`).join('\n')}\n`:'')};
+Object.assign(U,{alF:''});
+V.alertas={t:'Alertas',s:()=>seg('alF',[['','Todos'],['ma','Manual'],['sn','Normal'],['sg','Grande']]),
+ l(){const h=iso().slice(0,7),f=faltas().filter(x=>!U.alF||x.k.includes(U.alF)),o=pend0(),t=all('territorios').filter(tarde),st=semStock(),n=news().slice(0,2);
+  const fal=f.map(x=>`<div class="row"><button class="tx" data-a="abreMes" data-id="${esc(x.m)}:${esc(x.p.id)}"><b>${esc(x.p.nome)}</b><span class="mut">${x.k.map(k=>ITEM[k]+(x.e[k]>1?' × '+x.e[k]:'')).join('<br>')}${x.m!==h?`<br><span class="late">${cap(fM(x.m))}</span>`:''}</span></button>${avisar(x.p.nome)}</div>`).join('');
+  const S1=`<section><h2>Não receberam${U.alF?' '+ITEM[U.alF]:' as publicações'} (${f.length})</h2>${fal||'<p class="mut">Ninguém em falta.</p>'}</section>`;
+  if(U.alF)return S1;
+  return S1+`<section><h2>Pedidos à espera (${o.length})</h2>${alPed()||'<p class="mut">Nenhum pedido por entregar.</p>'}</section>`+
+  (t.length?`<section><h2>Territórios em atraso (${t.length})</h2>${t.map(terRow).join('')}</section>`:'')+
+  (st.length?`<section><h2>Livros sem stock suficiente (${st.length})</h2>${st.map(x=>livRow(x.l)).join('')}</section>`:'')+
+  `<div class="acts"><button class="btn" data-a="copAl">Copiar resumo para enviar</button></div>`+
+  (n.length?`<section><div class="hd"><h2>Novidades</h2><button class="lk" data-a="go" data-id="novidades">Ver todas</button></div>${n.map(newsRow).join('')}</section>`:'')}};
+const selP=(id,v)=>`<select data-p="${esc(id)}" aria-label="Acesso">${v?'':'<option value="">Escolher acesso</option>'}${Object.entries(PAPEL).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}<option value="x">Retirar</option></select>`;
+V.acessos={t:'Acessos',f(){const g=Object.entries(S.registo).map(([id,d])=>({id,nome:d.nome,ts:d.ts,p:S.equipa[id]?.papel})),nv=g.filter(x=>!x.p),eq=g.filter(x=>x.p).sort(byN);
+  if(!dono)return`<section><p>${modo==='local'?'Abra a aplicação com sessão iniciada para dar acesso a outras pessoas.':'Só o administrador principal gere os acessos.'}</p></section>`;
+  const row=x=>`<div class="row"><div class="tx"><b>${esc(x.nome)}</b><span class="mut">${x.p?PAPEL[x.p]:'Pediu acesso em '+fD(iso(new Date(x.ts||Date.now())))}</span></div>${selP(x.id,x.p)}</div>`;
+  return`${nv.length?`<section><h2>Pedidos de acesso (${nv.length})</h2>${nv.map(row).join('')}</section>`:''}
+  <section><h2>Pessoas com acesso</h2><div class="row"><div class="tx"><b>${esc(cfg().nome||'Eu')}</b><span class="mut">Administrador principal</span></div></div>${eq.map(row).join('')}</section>
+  <section><h2>Convidar alguém</h2><ol><li>Toque em Partilhar e escreva o e-mail da pessoa. Ela precisa de conta no Claude, que pode ser gratuita.</li><li>Escolha Editor para quem vai registar dados, ou Leitor para quem só vai ver.</li><li>A pessoa abre a aplicação, toca em Pedir acesso e escreve o nome.</li><li>O pedido aparece nesta página e escolhe aqui o que ela pode fazer.</li></ol><div class="acts"><claude-share></claude-share></div></section>
+  <section><h2>O que cada acesso permite</h2><p style="margin-top:8px"><b>Administrador:</b> tudo, incluindo eliminar, importar e publicar novidades.</p><p style="margin-top:8px"><b>Colaborador:</b> registar e alterar pedidos, entregas, livros, publicadores e territórios. Não elimina.</p><p style="margin-top:8px"><b>Só consulta:</b> vê tudo e não altera nada.</p></section>`}};
+document.addEventListener('change',e=>{const id=e.target.dataset?.p,v=e.target.value;if(!id||!v)return;
+  if(v==='x'){const a=S.equipa[id],b=S.registo[id];if(a)gravar('equipa',id,null);gravar('registo',id,null);toast('Acesso retirado. Tire também a pessoa em Partilhar.',()=>{if(a)gravar('equipa',id,a);gravar('registo',id,b)})}
+  else if(gravar('equipa',id,{papel:v}))toast(S.registo[id].nome+': '+PAPEL[v])});
+function agendar(){cancelAnimationFrame(t);t=requestAnimationFrame(render)}
+function render(){
+  const x=V[view],novo=drawn!==view,a=document.activeElement,k=a?.dataset?.a&&[a.dataset.a,a.dataset.id];
+  $('#ttl').textContent=x.t;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.id===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#dl-pub').innerHTML=pubs().map(p=>`<option value="${esc(p.nome)}">`).join('');
+  $('#dl-liv').innerHTML=all('livros').sort(byN).map(p=>`<option value="${esc(p.nome)}">`).join('');
+  const nv=news()[0];if((view==='novidades'||view==='alertas')&&nv)ls.set('gi-visto',nv.ts||0);
+  const na=faltas().length+pend0().filter(velho).length+all('territorios').filter(tarde).length+semStock().length+(nv&&(nv.ts||0)>ls.get('gi-visto',0)?1:0),pa=dono?Object.keys(S.registo).filter(i=>!S.equipa[i]).length:0;
+  $('#nd').hidden=!na;$('#nd').textContent=na>99?'99+':na;$('#ad').hidden=!pa;$('#ad').textContent=pa
+  if(x.f)$('#v').innerHTML=x.f();
+  else if(novo||!a?.dataset?.u)$('#v').innerHTML=more(x.s(),x.l());
+  else $('#ls').innerHTML=x.l();
+  drawn=view;if(novo)$('#main').scrollTop=0;
+  if(k&&!document.activeElement?.dataset?.a)[...document.querySelectorAll('[data-a]')].find(b=>b.dataset.a===k[0]&&b.dataset.id===k[1])?.focus({preventScroll:true})}
+function rota(){const h=location.hash.slice(1);view=V[h]?h:'inicio';render()}
+function ir(v){if(location.hash.slice(1)===v)rota();else location.hash=v}
+addEventListener('hashchange',rota);
+
+/* ---------- avisos e formulários ---------- */
+let tt;function toast(m,un){clearTimeout(tt);const e=$('#toast');e.innerHTML=`<span>${esc(m)}</span>`;if(un){const b=document.createElement('button');b.textContent='Anular';b.onclick=()=>{un();e.hidden=true};e.append(b)}e.hidden=false;tt=setTimeout(()=>e.hidden=true,un?8000:3500)}
+let alvo=null;
+function eliminar(ref){const i=ref.indexOf(':'),c=ref.slice(0,i),id=ref.slice(i+1),o=S[c][id];if(!o)return;
+  if(ro||!permite(c,null))return toast('Só o administrador pode eliminar.');
+  let t='',x='';
+  if(c==='pedidos'){t='Eliminar este pedido?';x=`<p>${esc(o.livro)}, pedido por ${esc(o.nome)}${o.data?' em '+fD(o.data):''}.</p>`}
+  if(c==='territorios'){t='Eliminar este território?';x=`<p>${esc(o.numero||'')} ${esc(o.nome)}. O histórico também é eliminado.</p>${o.pub?`<p class="late">Está atribuído a ${esc(o.pub)}.</p>`:''}`}
+  if(c==='livros'){t='Eliminar este livro?';x=`<p>${esc(o.nome)}. Os pedidos deste livro ficam.</p>`}
+  if(c==='novidades'){t='Eliminar esta novidade?';x=`<p>${esc(o.titulo)}</p>`}
+  if(c==='publicadores'){const n=all('pedidos').filter(y=>low(y.nome)===low(o.nome)).length,te=all('territorios').filter(y=>low(y.pub)===low(o.nome)).length;
+    t=`Eliminar ${esc(o.nome)}?`;x=`<p>Sai da lista de publicadores e o registo das suas entregas é eliminado.${te?` ${te===1?'O território que tem fica disponível':`Os ${te} territórios que tem ficam disponíveis`}.`:''}</p>${n?`<label class="chk"><input type="checkbox" id="del-ped"> Eliminar também ${n===1?'o seu pedido':`os seus ${n} pedidos`}</label>`:''}`}
+  alvo=[c,id];caixa(`<h2>${t}</h2>${x}<div class="foot"><button class="btn s" data-a="fechar">Cancelar</button><button class="btn x" data-a="delOk">Eliminar</button></div>`)}
+function eliminarOk(){if(!alvo)return;const[c,id]=alvo,o=S[c][id],ped=$('#del-ped')?.checked;alvo=null;D.close();if(!o)return;
+  const h=[],m=(cc,i,v)=>{const a=S[cc][i];if(gravar(cc,i,v))h.push([cc,i,a])};
+  m(c,id,null);if(!h.length)return;
+  if(c==='publicadores'){
+    for(const[i,e]of Object.entries(S.entregas))if(e.pub===id)m('entregas',i,null);
+    for(const[i,y]of Object.entries(S.territorios))if(low(y.pub)===low(o.nome))m('territorios',i,{...y,pub:'',desde:'',volta:iso(),hist:[...(y.hist||[]),{pub:y.pub,de:y.desde,ate:iso()}].slice(-60)});
+    if(ped)for(const[i,y]of Object.entries(S.pedidos))if(low(y.nome)===low(o.nome))m('pedidos',i,null)}
+  toast({pedidos:'Pedido eliminado',territorios:'Território eliminado',livros:'Livro eliminado',novidades:'Novidade eliminada',publicadores:o.nome+': eliminado da lista'}[c],()=>h.forEach(([a,b,v])=>gravar(a,b,v)))}
+const D=$('#dlg');let aberto=null;
+const F={
+pedido:{t:'pedido',c:'pedidos',n:()=>({qtd:1,data:iso()}),f:[['nome','Nome','dl-pub',1],['livro','Livro','dl-liv',1],['qtd','Quantidade','number'],['data','Data','date'],['nota','Nota','area']],
+  ok(v,o){return{por:meuNome(),...o,...v,qtd:v.qtd||1}}},
+acesso:{tt:'Pedir acesso',c:'registo',so:1,f:[['nome','O seu nome','text',1]],ok:v=>({nome:v.nome,ts:Date.now()}),b:'Enviar pedido'},
+livro:{t:'livro',c:'livros',f:[['nome','Título','text',1],['stock','Exemplares em stock (vazio se não quer contar)','number']],ok(v,o,id,raw){if(all('livros').some(l=>l.id!==id&&low(l.nome)===low(v.nome)))return'Já existe um livro com esse título.';
+  if(o.nome&&o.nome!==v.nome)for(const p of all('pedidos'))if(p.livro===o.nome){const{id:i,...d}=p;gravar('pedidos',i,{...d,livro:v.nome})}
+  return{...o,nome:v.nome,stock:raw.stock===''?null:v.stock}}},
+publicador:{t:'publicador',c:'publicadores',n:()=>({sn:0,sg:0,ma:0}),f:[['nome','Nome','text',1],['grupo','Grupo','text'],['tel','Telemóvel (para avisar por WhatsApp)','tel'],['sn','Sentinela normal','number'],['sg','Sentinela grande','number'],['ma','Manual','number']],h:'As quantidades repetem-se todos os meses. Em cada mês pode mudá-las só para esse mês.',
+  ok(v,o,id){if(all('publicadores').some(l=>l.id!==id&&low(l.nome)===low(v.nome)))return'Já existe um publicador com esse nome.';
+  if(o.nome&&o.nome!==v.nome){for(const p of all('pedidos'))if(p.nome===o.nome){const{id:i,...d}=p;gravar('pedidos',i,{...d,nome:v.nome})}for(const x of all('territorios'))if(x.pub===o.nome){const{id:i,...d}=x;gravar('territorios',i,{...d,pub:v.nome})}}
+  return{...o,...v}}},
+territorio:{t:'território',c:'territorios',f:[['numero','Número','text'],['nome','Nome','text',1],['desc','Descrição','area']],ok:(v,o)=>({...o,...v})},
+atribuir:{tt:'Atribuir território',c:'territorios',so:1,n:()=>({desde:iso()}),f:[['pub','Publicador','dl-pub',1],['desde','Data','date',1]],ok:(v,o)=>({...o,...v}),b:'Atribuir'},
+novidade:{t:'novidade',c:'novidades',f:[['titulo','Título','text',1],['texto','Texto','area',1]],ok:(v,o)=>({data:iso(),ts:Date.now(),autor:meuNome(),...o,...v}),b:'Publicar'},
+perfil:{tt:'Perfil e prazos',c:'config',so:1,f:[['nome','Nome','text',1],['funcao','Função','text'],['congregacao','Congregação ou grupo','text'],['diasPed','Dias até um pedido ficar em alerta','number'],['prazo','Meses até um território ficar atrasado','number']],ok:(v,o)=>({...o,...v,prazo:v.prazo||4,diasPed:v.diasPed||14})}};
+function form(ref,vals){const[k,id0]=ref.split(':'),f=F[k],id=k==='perfil'?'geral':k==='acesso'?eu:id0;if(!f)return;
+  const old=id&&S[f.c][id]||{},o={...f.n?.(),...old,...(k==='atribuir'?{desde:iso(),pub:''}:{}),...(k==='perfil'?{prazo:meses(),diasPed:limP()}:{}),...vals};
+  const fl=([n,l,ty,r])=>{const at=`id="f-${n}" name="${n}" ${r?'required':''}`,v=esc(o[n]??'');
+    return`<label for="f-${n}">${l}${ty==='area'?`<textarea ${at} rows="3" maxlength="4000">${v}</textarea>`:ty.startsWith('dl-')?`<input ${at} list="${ty}" value="${v}" autocomplete="off" maxlength="160">`:`<input ${at} type="${ty}" value="${v}" ${ty==='number'?'min="0" max="9999" inputmode="numeric"':ty==='text'||ty==='tel'?'maxlength="160" autocomplete="off"':''}>`}</label>`};
+  const q=k==='publicador'?f.f.slice(3):[];
+  D.innerHTML=`<form novalidate><h2>${f.tt||(id?'Editar ':/^(novidade)$/.test(k)?'Nova ':'Novo ')+f.t}</h2>${k==='atribuir'?`<p class="mut">${esc(old.nome)}</p>`:''}${f.f.filter(x=>!q.includes(x)).map(fl).join('')}${q.length?`<div class="f3">${q.map(fl).join('')}</div>`:''}${f.h?`<p class="mut">${f.h}</p>`:''}<p class="late" id="err" role="alert" hidden></p><div class="foot">${id&&!f.so?'<button type="button" class="btn d" data-adm data-x="del">Eliminar</button>':''}<button type="button" class="btn s" data-x="no">Cancelar</button><button class="btn" ${k==='acesso'?'':'data-w'}>${f.b||'Guardar'}</button></div></form>`;
+  aberto=ref;const fo=D.firstChild,err=(m,n)=>{$('#err').textContent=m;$('#err').hidden=false;n?.focus()};
+  fo.onsubmit=e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(fo)),v={};
+    for(const[n,l,ty,r]of f.f){v[n]=ty==='number'?int(raw[n]):raw[n].trim();if(r&&!v[n])return err('Falta preencher: '+l.toLowerCase()+'.',fo.elements[n])}
+    if(v.data===''||v.desde==='')return err('Escolha uma data.');
+    const atual=id&&S[f.c][id]||{},i=id||uid(),d=f.ok(v,atual,i,raw);if(typeof d==='string')return err(d);
+    if(!gravar(f.c,i,d))return;
+    if(k==='pedido'&&!all('livros').some(l=>low(l.nome)===low(v.livro)))gravar('livros',uid(),{nome:v.livro,stock:null});
+    D.close();toast(k==='acesso'?'Pedido enviado ao administrador':k==='atribuir'?'Território atribuído a '+v.pub:'Guardado')};
+  fo.onclick=e=>{const x=e.target.dataset.x;if(x==='no')D.close();if(x==='del'){aberto=null;eliminar(f.c+':'+id)}};
+  if(!D.open)D.showModal();if(!id||k==='atribuir')fo.querySelector('input')?.focus()}
+D.addEventListener('close',()=>{aberto=null;D.innerHTML=''});
+D.addEventListener('mousedown',e=>{if(e.target===D&&!D.querySelector('form'))D.close()});
+const caixa=h=>{D.innerHTML=`<div class="in">${h}</div>`;if(!D.open)D.showModal()};
+
+/* ---------- ações ---------- */
+let pcOk=false,desk=null;
+const lib=(u,g)=>window[g]?Promise.resolve(window[g]):new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=()=>r(window[g]);s.onerror=j;document.head.append(s)});
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado. Cole no WhatsApp ou no e-mail.')}catch{caixa(`<h2>Copie o texto</h2><textarea rows="10" readonly>${esc(t)}</textarea><div class="foot"><button class="btn" data-a="fechar">Fechar</button></div>`)}}
+const mudaEnt=(pid,f)=>{const p={id:pid,...S.publicadores[pid]},e=ent(p,U.mes);f(e);const t=KS.filter(k=>e[k]>0),rec=t.length>0&&t.every(k=>e.r[k]);
+  gravar('entregas',U.mes+'_'+pid,{sn:e.sn,sg:e.sg,ma:e.ma,r:e.r,rec,em:rec?e.em||iso():'',mes:U.mes,pub:pid})};
+const A={del:eliminar,delOk:eliminarOk,go:ir,abreMes(i){const[m,p]=i.split(':');U.mes=m;U.pubF='todos';U.pubQ=S.publicadores[p]?.nome||'';ir('publicacoes')},form,fechar:()=>D.close(),
+seg(i){const[k,v]=i.split(':');U[k]=v;render()},
+mes(i){const d=toD(U.mes);d.setMonth(d.getMonth()+ +i);U.mes=iso(d).slice(0,7);render()},
+repetir(){falha='';aviso();for(const k of pend.keys())enviar(k)},
+pedOk(id){const o=S.pedidos[id],l=all('livros').find(x=>low(x.nome)===low(o.livro)),q=o.qtd||1;let m='Pedido concluído';
+  const antes=l&&S.livros[l.id],n={...o,ok:!o.ok,em:o.ok?'':iso(),baixa:0};
+  if(!o.ok&&l&&l.stock>0)n.baixa=Math.min(q,l.stock);
+  if(!gravar('pedidos',id,n))return;
+  const dif=o.ok?(o.baixa||0):-n.baixa;
+  if(l&&l.stock!=null&&dif){gravar('livros',l.id,{...antes,stock:l.stock+dif});m+='. Stock: '+(l.stock+dif)}
+  toast(o.ok?'Pedido reaberto':m,()=>{gravar('pedidos',id,o);if(dif)gravar('livros',l.id,antes)})},
+qt(i){const[p,k,d]=i.split(':');mudaEnt(p,e=>{if(!e[k])e.r[k]=false;e[k]=int(e[k]+ +d)})},
+rec(p){mudaEnt(p,e=>{const v=!e.rec;if(!e.tem.length)return;for(const k of e.tem)e.r[k]=v})},
+got(i){const[p,k]=i.split(':');mudaEnt(p,e=>{e.r[k]=!e.r[k]})},
+msg:n=>copiar(mensagem(n)),
+copAl(){copiar(resumo())},
+stock(i){const[id,d]=i.split(':'),l=S.livros[id];gravar('livros',id,{...l,stock:int((l.stock||0)+ +d)})},
+devolver(id){const o=S.territorios[id];if(gravar('territorios',id,{...o,pub:'',desde:'',volta:iso(),hist:[...(o.hist||[]),{pub:o.pub,de:o.desde,ate:iso()}].slice(-60)}))toast('Território devolvido',()=>gravar('territorios',id,o))},
+async hist(id){const x=S.territorios[id],h=[...(x.hist||[])].reverse();
+  caixa(`<h2>${esc(x.numero)} ${esc(x.nome)}</h2><div class="qr" id="qr"></div><p class="mut">Mostre ou imprima este código e use “Ler código” para abrir o território.</p><h3>Histórico</h3>${h.map(y=>`<p>${esc(y.pub)}<br><span class="mut">${fD(y.de)} a ${fD(y.ate)}</span></p>`).join('')||'<p class="mut">Ainda sem devoluções registadas.</p>'}<div class="foot"><button class="btn" data-a="fechar">Fechar</button></div>`);
+  try{const q=(await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode'))(0,'M');q.addData('GI-T:'+id);q.make();if($('#qr'))$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2})}catch{if($('#qr'))$('#qr').textContent='O código precisa de internet para aparecer.'}},
+scan:()=>$('#scan-o').click(),foto:()=>$('#foto-o').click(),imp:()=>$('#imp-o').click(),
+copPed(){const l=all('pedidos').filter(o=>(U.ped==='todos'||!!o.ok===(U.ped==='ok'))&&(!U.pedMes||String(o.data).startsWith(U.pedMes))&&has(U.pedQ,o.nome,o.livro)),g={};
+  for(const o of l)(g[o.livro]??=[]).push(o);copiar('Pedidos ('+fD(iso())+')\n'+Object.entries(g).sort().map(([b,x])=>`\n${b}: ${x.reduce((s,o)=>s+(o.qtd||1),0)}\n`+x.map(o=>`- ${o.nome}${o.qtd>1?' ('+o.qtd+')':''}`).join('\n')).join('\n'))},
+copEnt(){const l=conta(noMes(U.mes)),s=k=>l.reduce((a,x)=>a+x.e[k],0);copiar(`Publicações, ${fM(U.mes)}\nSentinela normal: ${s('sn')}\nSentinela grande: ${s('sg')}\nManual: ${s('ma')}\n\n`+l.map(({p,e})=>`${e.rec?'✓':'–'} ${p.nome}: ${e.sn} normal, ${e.sg} grande, ${e.ma} manual`).join('\n'))},
+async exp(){const t=JSON.stringify({app:'gestao-integrada',versao:VERSAO,data:iso(),dados:Object.fromEntries(DADOS.map(c=>[c,S[c]]))},null,1),nome='gestao-integrada-'+iso()+'.json';
+  try{const d=window.claude?.use&&await claude.use('downloads');if(d){await d.save({filename:nome,data:t});return}}catch(e){return toast('A cópia não foi guardada. Tente de novo.')}
+  if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=nome;a.click()}else copiar(t)},
+async instalar(){try{const s=await desk.install.state();await(s==='installed'?desk.install.open?.():desk.install.request())}catch{toast('A instalação não avançou.')}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b.dataset.id)});
+document.addEventListener('input',e=>{const k=e.target.dataset.u;if(k){U[k]=e.target.value;render()}});
+document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const id=e.target.id;e.target.value='';
+  if(id==='imp-o')importar(await f.text());
+  if(id==='foto-o'||id==='scan-o'){let im;try{im=await createImageBitmap(f)}catch{return toast('Não consegui abrir essa imagem.')}
+    const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+    if(id==='foto-o'){const s=Math.min(im.width,im.height);c.width=c.height=144;x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,144,144);gravar('config','geral',{...cfg(),foto:c.toDataURL('image/jpeg',.8)});return}
+    const z=Math.min(1,1200/Math.max(im.width,im.height));c.width=im.width*z;c.height=im.height*z;x.drawImage(im,0,0,c.width,c.height);
+    try{const q=(await lib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','jsQR'))(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+      if(!q)return toast('Não encontrei um código QR na foto. Aproxime mais.');
+      const s=q.data.trim(),tr=all('territorios').find(y=>'GI-T:'+y.id===s||y.id===s||String(y.numero)===s||low(y.nome)===low(s));
+      if(!tr)return toast('Código lido, mas não corresponde a nenhum território.');
+      U.terE='';U.terP='';U.terQ=tr.nome;drawn='';render()}catch{toast('Para ler códigos precisa de internet.')}}});
+
+/* ---------- importar ---------- */
+const pk=(o,...k)=>{const m=Object.keys(o);for(const a of k){const x=m.find(y=>low(y).replace(/[^a-z0-9]/g,'')===a);if(x!=null&&o[x]!=null&&o[x]!=='')return o[x]}};
+const txt=v=>v==null?'':typeof v==='object'?String(v.nome??v.name??v.titulo??''):String(v).slice(0,4000);
+const dat=v=>{if(v==null||v==='')return'';if(typeof v==='object')v=(v.seconds??v._seconds)*1000;if(typeof v==='number')return isNaN(v)?'':iso(new Date(v));let m;if(m=/^(\d{4}-\d\d-\d\d)/.exec(v))return m[1];if(m=/^(\d\d?)\/(\d\d?)\/(\d{4})/.exec(v))return m[3]+'-'+p2(m[2])+'-'+p2(m[1]);const d=new Date(v);return isNaN(d)?'':iso(d)};
+const mesDe=v=>{const s=String(v??'');let m;if(m=/^(\d{4})-(\d\d)/.exec(s))return m[1]+'-'+m[2];const M=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'].findIndex(x=>low(s).includes(x)),a=/\d{4}/.exec(s);return M>=0&&a?a[0]+'-'+p2(M+1):''};
+const sim=v=>v===true||v===1||/^(true|sim|ok|recebeu|recebido|entregue|conclu|done)/.test(low(v));
+function ler(j){
+  const R=Object.fromEntries(DADOS.map(c=>[c,[]])),idp={},put=(c,d,id)=>R[c].push({id,d});
+  const lista=v=>Array.isArray(v)?v.map(x=>[x?.id,x]):v&&typeof v==='object'?Object.entries(v):[];
+  if(j?.app==='gestao-integrada'&&j.dados){for(const c of DADOS)for(const[id,d]of Object.entries(j.dados[c]||{}))if(d&&typeof d==='object'&&/^[\w.~:@+-]{1,120}$/.test(id))put(c,d,id);return R}
+  const vis=(o,n)=>{if(!o||typeof o!=='object'||n>3)return;for(const[k0,v]of Object.entries(o)){const k=low(k0);
+    const c=/territ/.test(k)?'territorios':/pedid|order|encomend/.test(k)?'pedidos':/publicador/.test(k)?'publicadores':/publicac|entrega/.test(k)?'entregas':/livr|acervo|book/.test(k)?'livros':'';
+    const L=c?lista(v).filter(([,x])=>x!=null):[];
+    if(!c||!L.length){vis(v,n+1);continue}
+    for(const[oid,x]of L){const s=typeof x!=='object',nome=s?String(x):txt(pk(x,'nome','name','titulo','title'));
+      if(c==='livros'&&nome)put(c,{nome,stock:s?null:pk(x,'stock','quantidade','qtd')!=null?int(pk(x,'stock','quantidade','qtd')):null});
+      if(c==='publicadores'&&nome){if(oid!=null)idp[oid]=nome;put(c,{nome,grupo:s?'':txt(pk(x,'grupo')),sn:s?0:int(pk(x,'sentinelanormal','sn')),sg:s?0:int(pk(x,'sentinelagrande','sg')),ma:s?0:int(pk(x,'manual','ma'))})}
+      if(s)continue;
+      if(c==='pedidos'){const b=txt(pk(x,'livro','book','publicacao','item'));if(nome||b)put(c,{nome:nome||txt(pk(x,'publicador'))||'Sem nome',livro:b||'Sem título',qtd:int(pk(x,'quantidade','qtd'))||1,data:dat(pk(x,'data','date','criadoem','createdat','timestamp'))||iso(),nota:txt(pk(x,'nota','notas','observacoes','obs')),ok:sim(pk(x,'concluido','ok','entregue','estado','status')),em:dat(pk(x,'concluidoem','dataconclusao','dataentrega'))})}
+      if(c==='territorios'){let nm=nome||txt(pk(x,'territorio')),nu=txt(pk(x,'numero','num','codigo')),m;if(!nu&&(m=/^(.*?)\s*\((\w+)\)$/.exec(nm)))[,nm,nu]=m;
+        const st=low(pk(x,'estado','status')),pb=/dispon|livre/.test(st)?'':txt(pk(x,'publicador','atribuidoa','responsavel','pub'));if(nm||nu)put(c,{nome:nm||'Território '+nu,numero:nu,desc:txt(pk(x,'descricao','desc')),pub:pb,desde:pb?dat(pk(x,'atribuidoem','dataatribuicao','desde'))||iso():'',volta:dat(pk(x,'devolvidoem','datadevolucao'))})}
+      if(c==='entregas'){const n=txt(pk(x,'publicador','nome','name','pub','publicadorid'));if(n)put(c,{nome:n,mes:mesDe(pk(x,'mes','mesmanual','month'))||U.mes,sn:int(pk(x,'sentinelanormal','normal','sn')),sg:int(pk(x,'sentinelagrande','grande','sg')),ma:int(pk(x,'manual','ma')),rec:sim(pk(x,'recebeu','recebido','estado','status'))})}}}};
+  vis(j,0);
+  for(const e of R.entregas)if(idp[e.d.nome])e.d.nome=idp[e.d.nome];
+  for(const x of R.territorios)if(idp[x.d.pub])x.d.pub=idp[x.d.pub];
+  for(const x of R.pedidos)if(idp[x.d.nome])x.d.nome=idp[x.d.nome];
+  return R}
+let fila=null;
+function importar(s){let j;try{j=JSON.parse(s)}catch{return toast('Esse ficheiro não é um JSON válido.')}
+  fila=ler(j);const n=DADOS.filter(c=>c!=='config'&&fila[c].length);
+  if(!n.length)return toast('Não reconheci dados nesse ficheiro. Envie-o ao Claude para adaptar a importação.');
+  const N={publicadores:'publicadores',entregas:'registos de entregas',livros:'livros',pedidos:'pedidos',territorios:'territórios',novidades:'novidades'};
+  caixa(`<h2>Importar estes dados?</h2><div>${n.map(c=>`<p>${cap(N[c])}: <b>${fila[c].length}</b></p>`).join('')}</div><p class="mut">Junta-se ao que já existe. O que já cá estiver com o mesmo nome não é repetido.</p><div class="foot"><button class="btn s" data-a="fechar">Cancelar</button><button class="btn" data-a="impOk">Importar</button></div>`)}
+A.impOk=()=>{const R=fila;D.close();let n=0;const novo=(c,id,d)=>{if(gravar(c,id,d))n++};
+  if(modo==='ligar'||ro)return gravar('config','x',null);
+  const mapa={},ach=(c,f)=>Object.entries(S[c]).find(([,d])=>f(d))?.[0];
+  const pubId=nome=>ach('publicadores',d=>low(d.nome)===low(nome));
+  for(const{id,d}of R.publicadores){let i=pubId(d.nome);if(!i){i=id||uid();novo('publicadores',i,d)}if(id)mapa[id]=i}
+  for(const{id,d}of R.livros)if(!ach('livros',x=>low(x.nome)===low(d.nome)))novo('livros',id||uid(),d);
+  for(const{id,d}of R.territorios)if(!ach('territorios',x=>low(x.nome)===low(d.nome)&&String(x.numero||'')===String(d.numero||'')))novo('territorios',id||uid(),d);
+  for(const{id,d}of R.pedidos)if(id?!S.pedidos[id]:!ach('pedidos',x=>low(x.nome)===low(d.nome)&&low(x.livro)===low(d.livro)&&x.data===d.data&&x.qtd===d.qtd))novo('pedidos',id||uid(),d);
+  for(const{id,d}of R.novidades)if(!S.novidades[id])novo('novidades',id,d);
+  for(const{d}of R.entregas){let p=d.pub&&mapa[d.pub];if(!p&&d.nome){p=pubId(d.nome);if(!p){p=uid();novo('publicadores',p,{nome:d.nome,grupo:'',sn:d.sn,sg:d.sg,ma:d.ma})}}
+    if(p&&!S.entregas[d.mes+'_'+p]){const{nome,...r}=d;novo('entregas',d.mes+'_'+p,{...r,pub:p})}}
+  for(const{id,d}of R.config)if(!S.config[id])novo('config',id,d);
+  toast(n?pl(n,'registo importado','registos importados'):'Já estava tudo cá.')};
+
+/* ---------- arranque ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({U,ref:aberto,vals:aberto?Object.fromEntries(new FormData(D.querySelector('form'))):null}));
+const abre=d=>{if(d?.U)Object.assign(U,d.U);rota();if(d?.ref){const f=()=>modo==='ligar'?setTimeout(f,200):form(d.ref,d.vals);f()}};
+hot?.ready?hot.ready(abre):abre(hot?.data);
+ligar();
+if(ls.get('gi-ver','')!==VERSAO){ls.set('gi-ver',VERSAO);setTimeout(()=>{if($('#toast').hidden)toast('Aplicação atualizada para a versão '+VERSAO)},1500)}
+(async()=>{try{desk=window.claude?.use&&await claude.use('desktop');const s=await desk?.install?.state();pcOk=s==='available'||s==='installed';if(pcOk&&view==='mais')render()}catch{}})();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
