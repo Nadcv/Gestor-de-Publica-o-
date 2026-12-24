@@ -55,7 +55,7 @@ section{margin-top:28px}.hd{display:flex;align-items:center;justify-content:spac
 .tiles{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:3px 18px;scrollbar-width:none}
 .tiles button{flex:0 0 132px;text-align:left;padding:0;font-size:14px;line-height:1.3;align-self:start}
 .tiles svg{display:block;width:100%;margin-bottom:6px}
-@media(min-width:860px){.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}}
+@media(min-width:860px){.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}
 .nums button{text-align:left;padding:0;font-size:14px;color:var(--mut);line-height:1.25;align-self:start}
 .nums b{display:block;font-size:34px;line-height:1.1;color:var(--pri);font-weight:600;font-variant-numeric:tabular-nums}
@@ -91,6 +91,10 @@ input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);ba
 a.btn{text-decoration:none;min-height:44px}.row>.btn{flex:none;padding:0 14px}.row select{flex:none;width:150px}
 .box{background:var(--soft);border-radius:10px;padding:16px;margin-top:18px}.box .acts{margin-top:10px}ol{margin:8px 0 0;padding-left:22px;max-width:65ch}li{margin-bottom:6px}
 .ter .lixo{margin-top:-10px;align-self:start}.lixo{flex:none;width:44px;display:grid;place-items:center;color:var(--bad);border-radius:50%}.lixo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ent .top .tx{flex:1}.chk{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400}.chk input{width:22px;min-height:22px;flex:none}.btn.x{background:#b3261e}
+.in2{display:block;width:100%;text-align:left;padding:4px 0}.chg{color:var(--pri);font-size:14px;font-weight:600;padding:0 12px;border:1px solid var(--line);border-radius:8px}.chg[aria-pressed=true]{color:var(--ok)}
+.bal{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}.bal b{text-align:right;font-variant-numeric:tabular-nums}.bal.h{font-size:13px;color:var(--mut)}.bal.h span+span{text-align:right}.bem{color:var(--ok);font-weight:600}
+.big{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:14px 0}.big>div{flex:1}.big b{font-size:19px;display:block}.big .btn{min-height:56px;flex:none}
+.mapa{width:100%;border-radius:8px;display:block}.big b,.bal span{overflow-wrap:anywhere}.press{border:1px solid currentColor}
 .news{padding:14px 0;border-bottom:1px solid var(--line)}.news p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px;max-width:70ch}
 .me{display:flex;align-items:center;gap:16px;padding:22px 0}.av{width:72px;height:72px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:600;object-fit:cover;flex:none}
 .sync{font-size:14px;padding:8px 18px;background:#7a2d00;color:#fff;text-align:center}
@@ -117,8 +121,8 @@ label{display:grid;gap:5px;font-size:14px;font-weight:600}label input,label sele
 <datalist id="dl-pub"></datalist><datalist id="dl-liv"></datalist>
 <script>
 {
-const VERSAO='1.2', NOTAS=['Versão 1.2: botão para eliminar pedidos, territórios, livros e pessoas em cada linha, com confirmação e opção de anular.','Versão 1.1: administrador e acessos por pessoa, alertas com dias de espera, entrega marcada publicação a publicação, aviso por WhatsApp e instalação no ecrã principal.','Primeira versão: pedidos, entregas, territórios, livros, publicadores, novidades e cópia de segurança.'];
-const COLS=['publicadores','entregas','livros','pedidos','territorios','novidades','config','equipa','registo'], DADOS=COLS.slice(0,7);
+const VERSAO='1.3', NOTAS=['Versão 1.3: receção de caixas, pedidos "Chegou, por levantar", entrega rápida, relatório em PDF, histórico de alterações, cópia automática diária, territórios com mapa, prazo e notas, e pedidos com língua e formato.','Versão 1.2: botão para eliminar pedidos, territórios, livros e pessoas em cada linha, com confirmação e opção de anular.','Versão 1.1: administrador e acessos por pessoa, alertas com dias de espera, entrega marcada publicação a publicação, aviso por WhatsApp e instalação no ecrã principal.','Primeira versão: pedidos, entregas, territórios, livros, publicadores, novidades e cópia de segurança.'];
+const COLS=['publicadores','entregas','livros','pedidos','territorios','novidades','config','caixas','mapas','hist','equipa','registo'], DADOS=COLS.slice(0,9);
 const ITEM={sn:'Sentinela, letra normal',sg:'Sentinela, letra grande',ma:'Manual de Atividades'}, PAPEL={admin:'Administrador',colab:'Colaborador',ver:'Só consulta'};
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const low=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -141,15 +145,31 @@ const cfg=()=>S.config.geral||{};
 let dono=false, eu='';
 const papel=()=>modo==='local'||dono?'admin':PAPEL[S.equipa[eu]?.papel]?S.equipa[eu].papel:'ver';
 const meuNome=()=>dono||modo==='local'?cfg().nome||'':S.registo[eu]?.nome||'';
-const permite=(c,d)=>{const p=papel();return c==='registo'||(c==='equipa'?dono:p==='admin'||(p==='colab'&&d&&!['novidades','config'].includes(c)))};
+const permite=(c,d)=>{const p=papel();return c==='registo'||c==='hist'||(c==='equipa'?dono:p==='admin'||(p==='colab'&&d&&!['novidades','config'].includes(c)))};
 function papeis(){document.body.classList.toggle('ro',ro||papel()==='ver');document.body.classList.toggle('na',ro||papel()!=='admin')}
+let mudo=false;
+function frase(c,o,n){const x=n||o,ac=!o?'Criou':!n?'Eliminou':'Alterou';
+  if(c==='pedidos'){const q=`${x.livro}, ${x.nome}`;return o&&n&&!o.ok!==!n.ok?(n.ok?'Entregou pedido: ':'Reabriu pedido: ')+q:o&&n&&!o.pronto!==!n.pronto?(n.pronto?'Pedido chegou: ':'Pedido ainda não chegou: ')+q:ac+' pedido: '+q}
+  if(c==='entregas')return n?`Publicações de ${S.publicadores[n.pub]?.nome||'?'}, ${fM(n.mes)}: ${n.rec?'recebeu tudo':'alterado'}`:'Eliminou registo de entregas';
+  if(c==='territorios'){const t=`${x.numero||''} ${x.nome}`.trim();return o&&n&&(o.pub||'')!==(n.pub||'')?(n.pub?`Atribuiu ${t} a ${n.pub}`:`Devolvido: ${t}, estava com ${o.pub}`):ac+' território: '+t}
+  if(c==='livros')return o&&n&&o.stock!==n.stock?`Stock de ${n.nome}: ${n.stock??'por contar'}`:ac+' livro: '+x.nome;
+  if(c==='caixas')return ac+' caixa de '+fD(x.data);
+  if(c==='publicadores')return ac+' publicador: '+x.nome;
+  if(c==='novidades')return ac+' novidade: '+x.titulo;
+  if(c==='config')return'Alterou definições';
+  return''}
+function registar(c,id,o,n,t0){if(c==='hist'||(mudo&&!t0))return;const t=t0||frase(c,o,n);if(!t)return;
+  const h=iso()+'_'+(eu||'local'),d=S.hist[h]||{},l=[...(d.l||[])],k=c+'/'+id,u=l[l.length-1];
+  if(u&&u.k===k&&Date.now()-u.t<12e4&&o&&n&&u.x.slice(0,9)===t.slice(0,9))l.pop();
+  l.push({t:Date.now(),k,x:t.slice(0,200)});gravar('hist',h,{q:meuNome()||PAPEL[papel()],l:l.slice(-300)})}
+const passo=()=>{const h=[];return{h,m(c,i,v){const a=S[c][i];const f=gravar(c,i,v);if(f)h.push([c,i,a]);return f},anular(){for(const[c,i,v]of[...h].reverse())gravar(c,i,v)}}};
 function gravar(c,id,data){
   if(modo==='ligar'){toast('Ainda a ligar. Tente de novo daqui a uns segundos.');return false}
   if(ro||!permite(c,data)){toast(papel()==='ver'||ro?'Só pode ver. Peça ao administrador acesso para editar.':'Só o administrador pode fazer isto.');return false}
-  if(data)S[c][id]=data;else delete S[c][id];
+  const old=S[c][id];if(data)S[c][id]=data;else delete S[c][id];
   if(modo==='local'){if(!ls.set('gi-data',S))toast('Este navegador não deixa guardar. Exporte uma cópia de segurança.')}
   else{const k=c+'/'+id,p=pend.get(k)||{};p.v=data;p.n=(p.n||0)+1;pend.set(k,p);clearTimeout(p.t);if(!p.run)p.t=setTimeout(()=>enviar(k),300)}
-  agendar();return true}
+  registar(c,id,old,data);agendar();return true}
 async function enviar(k,tent=0){const p=pend.get(k);if(!p)return;p.run=true;const n=p.n;
   try{await(p.v?db.doc(k).set(p.v):db.doc(k).delete());
     if(p.n!==n)return enviar(k);pend.delete(k);if(!pend.size&&falha==='g'){falha='';aviso()}}
@@ -186,6 +206,7 @@ addEventListener('beforeunload',e=>{if(pend.size)e.preventDefault()});
 const art=k=>{const P='#5636b8',D='#38207f',L='#b9a8f0',W='#f4f0ff',Y='#f2b84b',g={
 pedido:`<rect width="120" height="120" fill="${L}"/><path d="M34 30h52v90H34z" fill="${D}"/><path d="M41 40h38v80H41z" fill="${W}"/><rect x="48" y="24" width="24" height="13" rx="3" fill="${Y}"/><path d="M48 56h24M48 69h24M48 82h16" stroke="${P}" stroke-width="5"/>`,
 revista:`<rect width="120" height="120" fill="${P}"/><path d="M50 26l46 9-15 76-46-9z" fill="${D}"/><path d="M25 32l47-6 10 77-47 6z" fill="${W}"/><path d="M31 48l36-5 4 31-36 5z" fill="${L}"/><circle cx="59" cy="55" r="6" fill="${Y}"/><path d="M36 79l11-14 9 8 6-5 9 6z" fill="${P}"/><path d="M38 90l29-4" stroke="${D}" stroke-width="4"/>`,
+caixa:`<rect width="120" height="120" fill="#ddd4fa"/><path d="M0 96h120v24H0z" fill="${L}"/><path d="M20 50h54v56H20z" fill="${Y}"/><path d="M74 50l26-12v54l-26 14z" fill="#c98a22"/><path d="M20 50l26-12h54L74 50z" fill="#f9d58c"/><path d="M40 50h14v20H40z" fill="${W}"/><path d="M52 16h34l-6 28H46z" fill="${P}"/><path d="M57 23h20M56 30h16" stroke="${W}" stroke-width="3.500"/>`,
 mapa:`<rect width="120" height="120" fill="${D}"/><path d="M14 34l30-10v72l-30 10zM76 34l30-10v72l-30 10z" fill="${W}"/><path d="M44 24l32 10v72L44 96z" fill="${L}"/><path d="M14 80c24-20 36 8 54-12s22-16 38-14" fill="none" stroke="${P}" stroke-width="7"/><path d="M62 66S46 50 46 39a16 16 0 0132 0c0 11-16 27-16 27z" fill="${Y}"/><circle cx="62" cy="39" r="6" fill="${D}"/>`,
 livros:`<rect width="120" height="120" fill="#ddd4fa"/><path d="M0 98h120v22H0z" fill="${L}"/><path d="M20 34h20v64H20z" fill="${P}"/><path d="M42 24h15v74H42z" fill="${Y}"/><path d="M59 40h23v58H59z" fill="${D}"/><path d="M85 44l17-4 13 56-17 4z" fill="${P}"/><path d="M20 46h20M59 54h23M59 84h23" stroke="${W}" stroke-width="4"/>`,
 pessoa:`<rect width="120" height="120" fill="${P}"/><circle cx="84" cy="50" r="15" fill="${L}"/><path d="M58 120c0-32 10-46 26-46s28 14 28 46z" fill="${L}"/><circle cx="46" cy="46" r="19" fill="${W}"/><path d="M10 120c0-36 14-48 36-48s36 12 36 48z" fill="${W}"/><path d="M34 92h26v28H34z" fill="${Y}"/>`};
@@ -208,16 +229,17 @@ const pend0=()=>all('pedidos').filter(o=>!o.ok).sort((a,b)=>String(a.data).local
 const faltas=()=>{const h=iso().slice(0,7),ms=[...new Set([h,...Object.values(S.entregas).map(e=>e.mes).filter(m=>m&&m<h)])].sort(),R=[];
   for(const p of pubs())for(const m of ms){if(m!==h&&!S.entregas[m+'_'+p.id])continue;const e=ent(p,m);if(e.falta.length)R.push({p,m,k:e.falta,e})}return R};
 const semStock=()=>all('livros').map(l=>({l,n:pend0().filter(o=>low(o.livro)===low(l.nome)).reduce((s,o)=>s+(o.qtd||1),0)})).filter(x=>x.l.stock!=null&&x.n>x.l.stock);
-const mensagem=nome=>{const a=faltas().filter(x=>low(x.p.nome)===low(nome)).map(x=>`- ${x.k.map(k=>ITEM[k]).join('; ')} (${fM(x.m)})`),b=pend0().filter(o=>low(o.nome)===low(nome)).map(o=>`- ${o.livro}${o.qtd>1?' × '+o.qtd:''}, pedido em ${fD(o.data)}`);
+const mensagem=nome=>{const a=faltas().filter(x=>low(x.p.nome)===low(nome)).map(x=>`- ${x.k.map(k=>ITEM[k]).join('; ')} (${fM(x.m)})`),b=pend0().filter(o=>low(o.nome)===low(nome)).map(o=>`- ${o.livro}${o.qtd>1?' × '+o.qtd:''}, pedido em ${fD(o.data)}${o.pronto?' (já chegou, pode levantar)':''}`);
   return`Olá, ${nome}. Tenho isto registado como ainda por entregar:\n${[...a,...b].join('\n')}\nJá recebeu? Se não, trato disso consigo.`};
 const avisar=nome=>{let t=String(all('publicadores').find(p=>low(p.nome)===low(nome))?.tel||'').replace(/\D/g,'').replace(/^00/,'');if(t.length===9)t='351'+t;
   return t.length>9?`<a class="btn s" data-w target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(mensagem(nome))}">WhatsApp</a>`:`<button class="btn s" data-w data-a="msg" data-id="${esc(nome)}">Copiar aviso</button>`};
 const noMes=m=>pubs().map(p=>({p,e:ent(p,m)}));
 const conta=l=>l.filter(x=>x.e.sn+x.e.sg+x.e.ma>0);
 const lixo=(c,id,n)=>`<button class="lixo" data-adm data-a="del" data-id="${c}:${esc(id)}" aria-label="Eliminar ${esc(n)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button>`;
-const pedRow=o=>`<div class="row"><button class="ck" data-a="pedOk" data-id="${esc(o.id)}" aria-pressed="${!!o.ok}" aria-label="${o.ok?'Reabrir':'Concluir'} pedido de ${esc(o.nome)}"></button><button class="tx" data-a="form" data-id="pedido:${esc(o.id)}"><b>${esc(o.livro)}${o.qtd>1?' × '+esc(o.qtd):''}</b><span class="mut">${esc(o.nome)}, ${fD(o.data)}${o.ok?', entregue '+fD(o.em):o.data?` <span class="${velho(o)?'late':''}">(${ha(dias(o.data))})</span>`:''}${o.por?'<br>Registado por '+esc(o.por):''}${o.nota?'<br>'+esc(o.nota):''}</span></button>${lixo('pedidos',o.id,'pedido de '+o.nome)}</div>`;
-const meses=()=>(+cfg().prazo||4), tarde=x=>x.pub&&x.desde&&dias(x.desde)>meses()*30.4;
-const terRow=x=>`<div class="ter"><div class="num ${x.pub?'out':''}">${esc(x.numero||'–')}</div><div><button class="tx" data-a="form" data-id="territorio:${esc(x.id)}"><b>${esc(x.nome)}</b>${x.desc?`<span class="mut">${esc(x.desc)}</span>`:''}</button><p class="mut">${x.pub?`Com ${esc(x.pub)} desde ${fD(x.desde)} <span class="${tarde(x)?'late':''}">(${pl(dias(x.desde),'dia','dias')})</span>`:'Disponível'+(x.volta?', devolvido em '+fD(x.volta):'')}</p><div class="acts">${x.pub?`<button class="btn s" data-w data-a="devolver" data-id="${esc(x.id)}">Devolver</button>`:`<button class="btn" data-w data-a="form" data-id="atribuir:${esc(x.id)}">Atribuir</button>`}<button class="btn s" data-a="hist" data-id="${esc(x.id)}">Histórico</button></div></div>${lixo('territorios',x.id,'território '+x.nome)}</div>`;
+const extra=o=>[o.lingua,o.formato&&o.formato!=='Normal'?o.formato:''].filter(Boolean).map(esc).join(', ');
+const pedRow=o=>`<div class="row"><button class="ck" data-a="pedOk" data-id="${esc(o.id)}" aria-pressed="${!!o.ok}" aria-label="${o.ok?'Reabrir':'Marcar como entregue o'} pedido de ${esc(o.nome)}"></button><div class="tx"><button class="in2" data-a="form" data-id="pedido:${esc(o.id)}"><b>${esc(o.livro)}${o.qtd>1?' × '+esc(o.qtd):''}</b><span class="mut">${extra(o)?extra(o)+'<br>':''}${esc(o.nome)}, ${fD(o.data)}${o.ok?', entregue '+fD(o.em):o.data?` <span class="${velho(o)?'late':''}">(${ha(dias(o.data))})</span>`:''}${o.por?'<br>Registado por '+esc(o.por):''}${o.nota?'<br>'+esc(o.nota):''}</span></button>${o.ok?'':`<button class="chg" data-w data-a="chegou" data-id="${esc(o.id)}" aria-pressed="${!!o.pronto}">${o.pronto?'✓ Chegou, por levantar':'Marcar que chegou'}</button>`}</div>${lixo('pedidos',o.id,'pedido de '+o.nome)}</div>`;
+const meses=()=>(+cfg().prazo||4), tarde=x=>!!x.pub&&(x.ate?x.ate<iso():!!x.desde&&dias(x.desde)>meses()*30.4);
+const terRow=x=>`<div class="ter"><div class="num ${x.pub?'out':''}">${esc(x.numero||'–')}</div><div><button class="tx" data-a="form" data-id="territorio:${esc(x.id)}"><b>${esc(x.nome)}</b>${x.desc?`<span class="mut">${esc(x.desc)}</span>`:''}${x.nota?`<span class="mut"><br>Nota: ${esc(x.nota)}</span>`:''}</button><p class="mut">${x.pub?`Com ${esc(x.pub)} desde ${fD(x.desde)} <span class="${tarde(x)?'late':''}">(${pl(dias(x.desde),'dia','dias')})</span>${x.ate?`<br>Devolver até <span class="${tarde(x)?'late':''}">${fD(x.ate)}</span>`:''}`:'Disponível'+(x.volta?', devolvido em '+fD(x.volta):'')}</p><div class="acts">${x.pub?`<button class="btn s" data-w data-a="devolver" data-id="${esc(x.id)}">Devolver</button>`:`<button class="btn" data-w data-a="form" data-id="atribuir:${esc(x.id)}">Atribuir</button>`}<button class="btn s" data-a="hist" data-id="${esc(x.id)}">Detalhes</button></div></div>${lixo('territorios',x.id,'território '+x.nome)}</div>`;
 const newsRow=n=>`<article class="news"><h3>${esc(n.titulo)}</h3><span class="mut">${fD(n.data)}${n.autor?', '+esc(n.autor):''}</span><p>${esc(n.texto)}</p><button class="lk" data-adm data-a="form" data-id="novidade:${esc(n.id)}">Editar</button></article>`;
 const news=()=>all('novidades').sort((a,b)=>(b.ts||0)-(a.ts||0));
 const livRow=l=>{const n=all('pedidos').filter(o=>!o.ok&&low(o.livro)===low(l.nome)).reduce((s,o)=>s+(o.qtd||1),0);
@@ -233,22 +255,22 @@ inicio:{t:'Início',f(){
   const frase=[pe.length&&pl(pe.length,'pedido pendente','pedidos pendentes'),es.length-ok&&pl(es.length-ok,'entrega por fazer','entregas por fazer'),at&&pl(at,'território em atraso','territórios em atraso')].filter(Boolean);
   return`<div class="day"><b>${cap(d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))}</b><p>${esc(frase.join(', '))||(ped.length+es.length+ter.length?'Está tudo em dia.':'Comece pelo acesso rápido ou importe os dados antigos nas definições.')}</p></div>
   ${quem&&papel()==='ver'?`<div class="box"><h3>${ro?'Tem acesso só para ver':S.registo[eu]?'Pedido de acesso enviado':'Está só a ver'}</h3><p>${ro?'Para registar dados, peça ao administrador para mudar o seu convite.':S.registo[eu]?'O administrador ainda tem de escolher o que pode fazer.':'Diga quem é para o administrador lhe dar acesso.'}</p>${ro||S.registo[eu]?'':'<div class="acts"><button class="btn" data-a="form" data-id="acesso">Pedir acesso</button></div>'}</div>`:''}
-  <section data-w><div class="hd"><h2>Acesso rápido</h2></div><div class="tiles">${[['pedido','Novo pedido','form','pedido'],['revista','Entregas do mês','go','publicacoes'],['mapa','Atribuir território','go','territorios'],['livros','Adicionar livro','form','livro'],['pessoa','Novo publicador','form','publicador']].map(([i,x,a,id])=>`<button data-a="${a}" data-id="${id}">${art(i)}${x}</button>`).join('')}</div></section>
+  <section data-w><div class="hd"><h2>Acesso rápido</h2></div><div class="tiles">${[['pedido','Novo pedido','form','pedido'],['revista','Entrega rápida','go','entrega'],['caixa','Receber caixa','form','caixa'],['mapa','Atribuir território','go','territorios'],['livros','Adicionar livro','form','livro'],['pessoa','Novo publicador','form','publicador']].map(([i,x,a,id])=>`<button data-a="${a}" data-id="${id}">${art(i)}${x}</button>`).join('')}</div></section>
   <section><div class="hd"><h2>Resumo</h2></div><div class="nums">${[[ped.length,'Pedidos','pedidos'],[pe.length,'Pendentes','pedidos'],[out.length,'Territórios atribuídos','territorios'],[pubs().length,'Publicadores','publicadores'],[all('livros').length,'Livros','livros'],[faltas().length+pe.filter(velho).length+at+semStock().length,'Alertas','alertas']].map(([n,l,g])=>`<button data-a="go" data-id="${g}"><b>${n}</b>${l}</button>`).join('')}</div></section>
   <div class="two"><section><div class="hd"><h2>Entregas de ${d.toLocaleDateString('pt-PT',{month:'long'})}</h2><button class="lk" data-a="go" data-id="publicacoes">Abrir</button></div>${es.length?`<div class="bar"><i style="width:${ok/es.length*100}%"></i></div><p>${ok} de ${es.length} já receberam</p>`:'<p class="mut">Ainda ninguém tem quantidades marcadas.</p>'}</section>
   <section><div class="hd"><h2>Territórios por publicador</h2></div>${out.length?Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<p style="display:flex;justify-content:space-between"><span>${esc(n)}</span><b>${c}</b></p><div class="bar" style="margin:2px 0 10px;height:8px"><i style="width:${c/mx*100}%"></i></div>`).join(''):'<p class="mut">Nenhum território atribuído neste momento.</p>'}</section>
   <section><div class="hd"><h2>Pedidos pendentes</h2><button class="lk" data-a="go" data-id="pedidos">Ver todos</button></div>${pe.slice(0,5).map(pedRow).join('')||'<p class="mut">Nenhum pedido por entregar.</p>'}</section>
   <section><div class="hd"><h2>Novidades</h2><button class="lk" data-a="go" data-id="novidades">Ver todas</button></div>${ns.slice(0,2).map(newsRow).join('')||'<p class="mut">Os avisos que publicar aparecem aqui para todos.</p>'}</section></div>`}},
 pedidos:{t:'Pedidos',s(){const ms=[...new Set(all('pedidos').map(o=>String(o.data||'').slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)))].sort().reverse();
-  return seg('ped',[['todos','Todos'],['pend','Pendentes'],['ok','Concluídos']])+`<select id="q-pedMes" data-u="pedMes" aria-label="Mês"><option value="">Todos os meses</option>${ms.map(m=>`<option value="${m}" ${m===U.pedMes?'selected':''}>${cap(fM(m))}</option>`).join('')}</select>`+inp('pedQ','Nome ou livro')+'<button class="btn" data-w data-a="form" data-id="pedido">Novo pedido</button>'},
-  l(){const l=all('pedidos').filter(o=>(U.ped==='todos'||!!o.ok===(U.ped==='ok'))&&(!U.pedMes||String(o.data).startsWith(U.pedMes))&&has(U.pedQ,o.nome,o.livro)).sort((a,b)=>String(b.data).localeCompare(a.data));
-  return l.length?l.map(pedRow).join('')+'<div class="acts"><button class="btn s" data-a="copPed">Copiar lista para enviar</button></div>':vazio('pedido','Sem pedidos aqui','Mude os filtros ou registe um pedido.','pedido','Novo pedido')}},
+  return seg('ped',[['todos','Todos'],['pend','À espera'],['pronto','Chegaram'],['ok','Entregues']])+`<select id="q-pedMes" data-u="pedMes" aria-label="Mês"><option value="">Todos os meses</option>${ms.map(m=>`<option value="${m}" ${m===U.pedMes?'selected':''}>${cap(fM(m))}</option>`).join('')}</select>`+inp('pedQ','Nome ou livro')+'<button class="btn" data-w data-a="form" data-id="pedido">Novo pedido</button>'},
+  l(){const l=all('pedidos').filter(o=>noEstado(o)&&(!U.pedMes||String(o.data).startsWith(U.pedMes))&&has(U.pedQ,o.nome,o.livro)).sort((a,b)=>String(b.data).localeCompare(a.data));
+  return l.length?l.map(pedRow).join('')+'<div class="acts"><button class="btn s" data-a="copPed">Copiar lista para enviar</button><button class="btn s" data-a="go" data-id="caixas">Livros a pedir</button></div>':vazio('pedido','Sem pedidos aqui','Mude os filtros ou registe um pedido.','pedido','Novo pedido')}},
 publicacoes:{t:'Publicações',s:()=>`<div class="mon"><button class="ic" data-a="mes" data-id="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${cap(fM(U.mes))}</b><button class="ic" data-a="mes" data-id="1" aria-label="Mês seguinte"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`+seg('pubF',[['todos','Todos'],['falta','Por entregar'],['rec','Receberam']])+inp('pubQ','Nome do publicador')+'<button class="btn" data-w data-a="form" data-id="publicador">Adicionar</button>',
   l(){const td=noMes(U.mes),l=td.filter(x=>(U.pubF==='todos'||(U.pubF==='rec'?x.e.rec:!x.e.rec&&x.e.sn+x.e.sg+x.e.ma>0))&&has(U.pubQ,x.p.nome)),s=k=>td.reduce((a,x)=>a+x.e[k],0);
   if(!td.length)return vazio('revista','Ainda não há publicadores','Adicione o primeiro com as quantidades que recebe todos os meses.','publicador','Adicionar publicador');
   return`<div class="tot"><div><b>${s('sn')}</b>Sentinela normal</div><div><b>${s('sg')}</b>Sentinela grande</div><div><b>${s('ma')}</b>Manual</div></div>`+
   (l.map(({p,e})=>`<div class="ent"><div class="top"><button class="tx" data-a="form" data-id="publicador:${esc(p.id)}">${esc(p.nome)}</button><button class="st" data-a="rec" data-id="${esc(p.id)}" aria-pressed="${e.rec}">${e.rec?'Recebeu tudo':e.tem.length?'Falta entregar':'Sem publicações'}</button>${lixo('publicadores',p.id,p.nome)}</div><div class="qs">${[['sn','Normal'],['sg','Grande'],['ma','Manual']].map(([k,n])=>`<div>${n}<div class="step"><button data-a="qt" data-id="${esc(p.id)}:${k}:-1" aria-label="${n}, menos um">−</button><b>${esc(e[k])}</b><button data-a="qt" data-id="${esc(p.id)}:${k}:1" aria-label="${n}, mais um">+</button></div>${e[k]>0?`<button class="got" data-a="got" data-id="${esc(p.id)}:${k}" aria-pressed="${e.r[k]}">${e.r[k]?'✓ Recebeu':'Não recebeu'}</button>`:''}</div>`).join('')}</div></div>`).join('')||'<p class="empty">Ninguém com estes filtros.</p>')+
-  '<div class="acts"><button class="btn s" data-a="copEnt">Copiar totais para enviar</button></div>'}},
+  '<div class="acts"><button class="btn s" data-a="copEnt">Copiar totais para enviar</button><button class="btn s" data-a="go" data-id="entrega">Entrega rápida</button><button class="btn s" data-a="go" data-id="caixas">Caixas recebidas</button></div>'}},
 territorios:{t:'Territórios',s:()=>seg('terE',[['','Todos'],['livre','Disponíveis'],['fora','Atribuídos'],['tarde','Atrasados']])+`<select id="q-terP" data-u="terP" aria-label="Publicador"><option value="">Todos os publicadores</option>${[...new Set(all('territorios').map(x=>x.pub).filter(Boolean))].sort().map(n=>`<option ${n===U.terP?'selected':''}>${esc(n)}</option>`).join('')}</select>`+inp('terQ','Nome ou número')+'<button class="btn s" data-a="scan">Ler código</button><button class="btn" data-w data-a="form" data-id="territorio">Novo</button><input type="file" id="scan-o" accept="image/*" capture="environment" hidden>',
   l(){const l=all('territorios').filter(x=>(!U.terE||(U.terE==='livre'?!x.pub:U.terE==='fora'?x.pub:tarde(x)))&&(!U.terP||x.pub===U.terP)&&has(U.terQ,x.nome,x.numero,x.desc)).sort((a,b)=>String(a.numero||'').localeCompare(String(b.numero||''),'pt',{numeric:true}));
   return l.map(terRow).join('')||vazio('mapa','Sem territórios aqui','Mude os filtros ou crie um território.','territorio','Novo território')}},
@@ -263,12 +285,13 @@ novidades:{t:'Novidades',f(){return`<section data-adm><button class="btn" data-a
 mais:{t:'Definições',f(){const ad=dono||modo==='local',c=ad?cfg():{nome:meuNome(),congregacao:cfg().congregacao},n=c.nome||'Sem nome';
   return`<div class="me">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(c.foto||'')?`<img class="av" src="${c.foto}" alt="">`:`<div class="av">${esc(n.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase())}</div>`}<div><h2>${esc(n)}</h2><p class="mut">${PAPEL[papel()]}${c.funcao?', '+esc(c.funcao):''}<br>${esc(c.congregacao||'Congregação ou grupo por indicar')}</p></div></div>
   <div class="acts" style="margin:0" data-adm><button class="btn s" data-a="form" data-id="perfil">Perfil e prazos</button><button class="btn s" data-a="foto">Mudar foto</button><input type="file" id="foto-o" accept="image/*" hidden></div>
-  <section><h2>Gerir</h2>${[['publicadores','Publicadores',pubs().length+' registados'],['alertas','Alertas','Quem não recebeu e pedidos à espera'],['acessos','Acessos','Administrador e pessoas convidadas'],['novidades','Novidades','Avisos e versão da aplicação']].map(([g,a,b])=>`<div class="row"><button class="tx" data-a="go" data-id="${g}"><b>${a}</b><span class="mut">${b}</span></button></div>`).join('')}</section>
-  <section><h2>Cópia de segurança</h2><p class="mut" style="margin-top:4px">Guarde uma cópia de vez em quando. Também aceita o ficheiro JSON da aplicação antiga.</p><div class="acts"><button class="btn" data-a="exp">Exportar JSON</button><button class="btn s" data-adm data-a="imp">Importar JSON</button><input type="file" id="imp-o" accept=".json,application/json" hidden></div></section>
+  <section><h2>Gerir</h2>${[['publicadores','Publicadores',pubs().length+' registados'],['alertas','Alertas','Quem não recebeu e pedidos à espera'],['entrega','Entrega rápida','Um toque por pessoa, bom para o dia da reunião'],['caixas','Caixas recebidas','O que chegou, o que falta e livros a pedir'],['relatorio','Relatório mensal','Resumo do mês, para guardar em PDF'],['acessos','Acessos','Administrador e pessoas convidadas'],['historico','Histórico','Quem alterou o quê e quando'],['novidades','Novidades','Avisos e versão da aplicação']].map(([g,a,b])=>`<div class="row"><button class="tx" data-a="go" data-id="${g}"><b>${a}</b><span class="mut">${b}</span></button></div>`).join('')}</section>
+  <section><h2>Cópia de segurança</h2><p class="mut" style="margin-top:4px">Todos os dias fica uma cópia automática neste aparelho. Exporte uma de vez em quando para a ter noutro sítio. Também aceita o ficheiro JSON da aplicação antiga.</p><div class="acts"><button class="btn" data-a="exp">Exportar JSON</button><button class="btn s" data-adm data-a="imp">Importar JSON</button><button class="btn s" data-adm data-a="copias">Cópias automáticas</button><input type="file" id="imp-o" accept=".json,application/json" hidden></div></section>
   <section><h2>Instalar</h2><ol><li><b>iPhone:</b> abra o link no Safari, toque em Partilhar e em “Adicionar ao ecrã principal”.</li><li><b>Android:</b> abra o link no Chrome, toque nos três pontos e em “Adicionar ao ecrã principal”.</li><li><b>PC:</b> ${pcOk?'use o botão abaixo.':''+(window.claude?.use?'abra esta página na aplicação Claude para computador; o botão de instalar aparece aqui.':'no Chrome ou Edge, use o ícone Instalar na barra do endereço.')}</li></ol>${pcOk?'<div class="acts"><button class="btn s" data-a="instalar">Instalar no PC</button></div>':''}</section>
   <section><p class="mut">${{nuvem:'Os dados ficam guardados na sua conta e iguais em todos os aparelhos.',local:'Os dados estão guardados só neste aparelho. Abra a aplicação com sessão iniciada para os ter em todo o lado.',ligar:'A ligar aos seus dados…'}[modo]}</p></section>`}}};
 
-const alPed=()=>pend0().map(o=>`<div class="row"><button class="tx" data-a="form" data-id="pedido:${esc(o.id)}"><b>${esc(o.nome)}</b><span class="mut">${esc(o.livro)}${o.qtd>1?' × '+esc(o.qtd):''}. ${o.data?`Pedido em ${fD(o.data)}, <span class="${velho(o)?'late':''}">${ha(dias(o.data))}</span>`:'Sem data'}</span></button>${avisar(o.nome)}</div>`).join('');
+const noEstado=o=>U.ped==='todos'||U.ped===(o.ok?'ok':o.pronto?'pronto':'pend');
+const alPed=()=>pend0().map(o=>`<div class="row"><button class="tx" data-a="form" data-id="pedido:${esc(o.id)}"><b>${esc(o.nome)}</b><span class="mut">${esc(o.livro)}${o.qtd>1?' × '+esc(o.qtd):''}. ${o.data?`Pedido em ${fD(o.data)}, <span class="${velho(o)?'late':''}">${ha(dias(o.data))}</span>`:'Sem data'}${o.pronto?`<br><span class="bem">Chegou ${ha(dias(o.pronto))}, por levantar</span>`:''}</span></button>${avisar(o.nome)}</div>`).join('');
 const resumo=()=>{const h=iso().slice(0,7),f=faltas(),g=k=>f.filter(x=>x.k.includes(k)).map(x=>`- ${x.p.nome}${x.m!==h?' ('+fM(x.m)+')':''}`),b=KS.map(k=>[ITEM[k],g(k)]).filter(x=>x[1].length),o=pend0(),t=all('territorios').filter(tarde);
   return`Por tratar em ${fD(iso())}\n`+b.map(([n,l])=>`\nNão receberam ${n} (${l.length}):\n${l.join('\n')}\n`).join('')+(o.length?`\nPedidos à espera (${o.length}):\n${o.map(x=>`- ${x.nome}: ${x.livro}, ${ha(dias(x.data))}`).join('\n')}\n`:'')+(t.length?`\nTerritórios em atraso (${t.length}):\n${t.map(x=>`- ${x.numero||''} ${x.nome}, com ${x.pub}, ${ha(dias(x.desde))}`).join('\n')}\n`:'')};
 Object.assign(U,{alF:''});
@@ -282,6 +305,18 @@ V.alertas={t:'Alertas',s:()=>seg('alF',[['','Todos'],['ma','Manual'],['sn','Norm
   (st.length?`<section><h2>Livros sem stock suficiente (${st.length})</h2>${st.map(x=>livRow(x.l)).join('')}</section>`:'')+
   `<div class="acts"><button class="btn" data-a="copAl">Copiar resumo para enviar</button></div>`+
   (n.length?`<section><div class="hd"><h2>Novidades</h2><button class="lk" data-a="go" data-id="novidades">Ver todas</button></div>${n.map(newsRow).join('')}</section>`:'')}};
+const mesNav=()=>`<div class="mon"><button class="ic" data-a="mes" data-id="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${cap(fM(U.mes))}</b><button class="ic" data-a="mes" data-id="1" aria-label="Mês seguinte"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
+Object.assign(U,{enG:'',enQ:''});
+V.caixas={t:'Caixas recebidas',s:()=>mesNav()+'<button class="btn" data-w data-a="form" data-id="caixa">Registar caixa</button>',l(){const td=noMes(U.mes),cx=all('caixas').filter(c=>c.mes===U.mes).sort((a,b)=>String(b.data).localeCompare(a.data)),en=encomenda();
+  return`<section><h2>Chegou o que é preciso?</h2><div class="bal h"><span>Publicação</span><span>Precisa</span><span>Chegou</span><span>Diferença</span></div>${KS.map(k=>{const q=td.reduce((a,x)=>a+x.e[k],0),c=recMes(U.mes,k),d=c-q;return`<div class="bal"><span>${ITEM[k]}</span><b>${q}</b><b>${c}</b><b class="${d<0?'late':'bem'}">${d<0?'faltam '+-d:d?'sobram '+d:'certo'}</b></div>`}).join('')}</section>
+  <section><h2>Livros a pedir</h2>${en.map(x=>`<div class="row"><div class="tx"><b>${esc(x.t)}</b></div><b>${x.n}</b></div>`).join('')||'<p class="mut">O stock chega para todos os pedidos à espera.</p>'}${en.length?'<div class="acts"><button class="btn s" data-a="copEnc">Copiar lista de livros</button></div>':''}</section>
+  <section><h2>Caixas deste mês (${cx.length})</h2>${cx.map(c=>`<div class="row"><button class="tx" data-a="form" data-id="caixa:${esc(c.id)}"><b>${fD(c.data)}</b><span class="mut">${[...KS.filter(k=>c[k]).map(k=>c[k]+' '+ITEM[k]),...(c.livros||[]).map(x=>x.qtd+' '+x.livro)].map(esc).join('<br>')}</span></button>${lixo('caixas',c.id,'caixa de '+fD(c.data))}</div>`).join('')||'<p class="mut">Nenhuma caixa registada neste mês.</p>'}</section>`}};
+V.entrega={t:'Entrega rápida',s(){const g=[...new Set(pubs().map(p=>p.grupo).filter(Boolean))].sort();return(g.length?`<select id="q-enG" data-u="enG" aria-label="Grupo"><option value="">Todos os grupos</option>${g.map(x=>`<option value="${esc(x)}" ${x===U.enG?'selected':''}>Grupo ${esc(x)}</option>`).join('')}</select>`:'')+inp('enQ','Nome')},l(){const m=iso().slice(0,7),X=noMes(m).filter(x=>!U.enG||x.p.grupo===U.enG).map(x=>({...x,o:all('pedidos').filter(o=>!o.ok&&o.pronto&&low(o.nome)===low(x.p.nome))})),tot=X.filter(x=>x.e.tem.length||x.o.length),f=tot.filter(x=>x.e.falta.length||x.o.length),v=f.filter(x=>has(U.enQ,x.p.nome));
+  if(!tot.length)return vazio('revista','Nada para entregar','Indique as quantidades de cada publicador em Publicações.');
+  return`<section><h2>Faltam ${f.length} de ${tot.length}</h2><div class="bar"><i style="width:${(1-f.length/tot.length)*100}%"></i></div></section>${v.map(x=>`<div class="big"><div><b>${esc(x.p.nome)}</b><span class="mut">${[...x.e.falta.map(k=>(x.e[k]>1?x.e[k]+' × ':'')+ITEM[k]),...x.o.map(o=>'Livro: '+o.livro+(o.qtd>1?' × '+o.qtd:''))].map(esc).join('<br>')}</span></div><button class="btn" data-w data-a="entK" data-id="${esc(x.p.id)}">Entreguei</button></div>`).join('')||`<p class="empty">${f.length?'Ninguém com esse nome.':'Está tudo entregue neste mês.'}</p>`}`}};
+V.relatorio={t:'Relatório',s:()=>mesNav()+'<button class="btn" data-a="relPdf">Guardar em PDF</button>',l:()=>`<section>${relatorio(U.mes).map(x=>x.b?`<h2 style="margin-top:18px">${esc(x.t)}</h2>`:`<p style="margin-top:6px;overflow-wrap:anywhere">${esc(x.t)}</p>`).join('')}</section>`};
+V.historico={t:'Histórico',f(){if(papel()!=='admin')return'<p class="empty">Só o administrador vê o histórico.</p>';const l=Object.values(S.hist).flatMap(d=>(d.l||[]).map(x=>({...x,q:d.q}))).sort((a,b)=>b.t-a.t).slice(0,300);let dia='';
+  return`<section>${l.map(x=>{const d=new Date(x.t),k=fD(iso(d)),h=k!==dia?`<h2 style="margin-top:20px">${k}</h2>`:'';dia=k;return h+`<div class="row"><div class="tx">${esc(x.x)}<br><span class="mut">${p2(d.getHours())}:${p2(d.getMinutes())}, ${esc(x.q||'sem nome')}</span></div></div>`}).join('')||'<p class="mut">As alterações feitas a partir de agora aparecem aqui.</p>'}</section>`}};
 const selP=(id,v)=>`<select data-p="${esc(id)}" aria-label="Acesso">${v?'':'<option value="">Escolher acesso</option>'}${Object.entries(PAPEL).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}<option value="x">Retirar</option></select>`;
 V.acessos={t:'Acessos',f(){const g=Object.entries(S.registo).map(([id,d])=>({id,nome:d.nome,ts:d.ts,p:S.equipa[id]?.papel})),nv=g.filter(x=>!x.p),eq=g.filter(x=>x.p).sort(byN);
   if(!dono)return`<section><p>${modo==='local'?'Abra a aplicação com sessão iniciada para dar acesso a outras pessoas.':'Só o administrador principal gere os acessos.'}</p></section>`;
@@ -302,7 +337,7 @@ function render(){
   $('#dl-liv').innerHTML=all('livros').sort(byN).map(p=>`<option value="${esc(p.nome)}">`).join('');
   const nv=news()[0];if((view==='novidades'||view==='alertas')&&nv)ls.set('gi-visto',nv.ts||0);
   const na=faltas().length+pend0().filter(velho).length+all('territorios').filter(tarde).length+semStock().length+(nv&&(nv.ts||0)>ls.get('gi-visto',0)?1:0),pa=dono?Object.keys(S.registo).filter(i=>!S.equipa[i]).length:0;
-  $('#nd').hidden=!na;$('#nd').textContent=na>99?'99+':na;$('#ad').hidden=!pa;$('#ad').textContent=pa
+  $('#nd').hidden=!na;$('#nd').textContent=na>99?'99+':na;$('#ad').hidden=!pa;$('#ad').textContent=pa;copiaDia();try{na?navigator.setAppBadge?.(na)?.catch?.(()=>{}):navigator.clearAppBadge?.()?.catch?.(()=>{})}catch{}
   if(x.f)$('#v').innerHTML=x.f();
   else if(novo||!a?.dataset?.u)$('#v').innerHTML=more(x.s(),x.l());
   else $('#ls').innerHTML=x.l();
@@ -320,6 +355,7 @@ function eliminar(ref){const i=ref.indexOf(':'),c=ref.slice(0,i),id=ref.slice(i+
   let t='',x='';
   if(c==='pedidos'){t='Eliminar este pedido?';x=`<p>${esc(o.livro)}, pedido por ${esc(o.nome)}${o.data?' em '+fD(o.data):''}.</p>`}
   if(c==='territorios'){t='Eliminar este território?';x=`<p>${esc(o.numero||'')} ${esc(o.nome)}. O histórico também é eliminado.</p>${o.pub?`<p class="late">Está atribuído a ${esc(o.pub)}.</p>`:''}`}
+  if(c==='caixas'){t='Eliminar esta caixa?';x=`<p>Chegou em ${fD(o.data)}.${o.livros?.length?' Os livros dela saem do stock.':''}</p>`}
   if(c==='livros'){t='Eliminar este livro?';x=`<p>${esc(o.nome)}. Os pedidos deste livro ficam.</p>`}
   if(c==='novidades'){t='Eliminar esta novidade?';x=`<p>${esc(o.titulo)}</p>`}
   if(c==='publicadores'){const n=all('pedidos').filter(y=>low(y.nome)===low(o.nome)).length,te=all('territorios').filter(y=>low(y.pub)===low(o.nome)).length;
@@ -328,15 +364,23 @@ function eliminar(ref){const i=ref.indexOf(':'),c=ref.slice(0,i),id=ref.slice(i+
 function eliminarOk(){if(!alvo)return;const[c,id]=alvo,o=S[c][id],ped=$('#del-ped')?.checked;alvo=null;D.close();if(!o)return;
   const h=[],m=(cc,i,v)=>{const a=S[cc][i];if(gravar(cc,i,v))h.push([cc,i,a])};
   m(c,id,null);if(!h.length)return;
+  if(c==='caixas')ajustar(m,o.livros,-1);
+  if(c==='territorios'&&S.mapas[id])m('mapas',id,null);
   if(c==='publicadores'){
     for(const[i,e]of Object.entries(S.entregas))if(e.pub===id)m('entregas',i,null);
-    for(const[i,y]of Object.entries(S.territorios))if(low(y.pub)===low(o.nome))m('territorios',i,{...y,pub:'',desde:'',volta:iso(),hist:[...(y.hist||[]),{pub:y.pub,de:y.desde,ate:iso()}].slice(-60)});
+    for(const[i,y]of Object.entries(S.territorios))if(low(y.pub)===low(o.nome))m('territorios',i,{...y,pub:'',desde:'',ate:'',volta:iso(),hist:[...(y.hist||[]),{pub:y.pub,de:y.desde,ate:iso()}].slice(-60)});
     if(ped)for(const[i,y]of Object.entries(S.pedidos))if(low(y.nome)===low(o.nome))m('pedidos',i,null)}
-  toast({pedidos:'Pedido eliminado',territorios:'Território eliminado',livros:'Livro eliminado',novidades:'Novidade eliminada',publicadores:o.nome+': eliminado da lista'}[c],()=>h.forEach(([a,b,v])=>gravar(a,b,v)))}
-const D=$('#dlg');let aberto=null;
+  toast({pedidos:'Pedido eliminado',territorios:'Território eliminado',livros:'Livro eliminado',caixas:'Caixa eliminada',novidades:'Novidade eliminada',publicadores:o.nome+': eliminado da lista'}[c],()=>[...h].reverse().forEach(([a,b,v])=>gravar(a,b,v)))}
+const D=$('#dlg');let aberto=null,depois='';
 const F={
-pedido:{t:'pedido',c:'pedidos',n:()=>({qtd:1,data:iso()}),f:[['nome','Nome','dl-pub',1],['livro','Livro','dl-liv',1],['qtd','Quantidade','number'],['data','Data','date'],['nota','Nota','area']],
+pedido:{t:'pedido',c:'pedidos',n:()=>({qtd:1,data:iso()}),f:[['nome','Nome','dl-pub',1],['livro','Livro','dl-liv',1],['qtd','Quantidade','number'],['formato','Formato','sel:Normal|Letra grande|Braille|Áudio'],['lingua','Língua (vazio se português)','text'],['data','Data','date'],['nota','Nota','area']],
   ok(v,o){return{por:meuNome(),...o,...v,qtd:v.qtd||1}}},
+caixa:{t:'caixa',fem:1,c:'caixas',n:()=>({data:iso(),mes:U.mes,sn:0,sg:0,ma:0}),v:o=>({...o,...(o.livros?{livros:o.livros.map(x=>x.qtd+' '+x.livro).join('\n')}:{})}),f:[['data','Chegou em','date',1],['mes','Publicações do mês','month',1],['sn','Sentinela, letra normal','number'],['sg','Sentinela, letra grande','number'],['ma','Manual de Atividades','number'],['livros','Livros, um por linha (exemplo: 3 Nome do livro)','area']],h:'Os livros entram no stock e os pedidos mais antigos desses livros ficam como “Chegou, por levantar”.',
+  ok(v,o){const L=v.livros.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=/^(\d{1,3})\s*(?:[x×]\s+|\s+)(.+)$/i.exec(x);return m?{livro:m[2].slice(0,160),qtd:+m[1]||1}:{livro:x.slice(0,160),qtd:1}});
+    if(!/^\d{4}-\d\d$/.test(v.mes))return'Escreva o mês assim: 2026-12.';if(!(v.sn+v.sg+v.ma+L.length))return'Indique o que veio na caixa.';
+    ajustar(gravar,o.livros,-1);ajustar(gravar,L,1);let n=0;
+    if(!o.data)for(const{livro,qtd}of L){let q=qtd;for(const y of pend0())if(!y.pronto&&!especial(y)&&low(y.livro)===low(livro)&&(y.qtd||1)<=q){q-=y.qtd||1;const{id,...d}=y;gravar('pedidos',id,{...d,pronto:iso()});n++}}
+    depois=n?`Caixa registada. ${pl(n,'pedido chegou','pedidos chegaram')}`:'Caixa registada';return{...o,...v,livros:L}}},
 acesso:{tt:'Pedir acesso',c:'registo',so:1,f:[['nome','O seu nome','text',1]],ok:v=>({nome:v.nome,ts:Date.now()}),b:'Enviar pedido'},
 livro:{t:'livro',c:'livros',f:[['nome','Título','text',1],['stock','Exemplares em stock (vazio se não quer contar)','number']],ok(v,o,id,raw){if(all('livros').some(l=>l.id!==id&&low(l.nome)===low(v.nome)))return'Já existe um livro com esse título.';
   if(o.nome&&o.nome!==v.nome)for(const p of all('pedidos'))if(p.livro===o.nome){const{id:i,...d}=p;gravar('pedidos',i,{...d,livro:v.nome})}
@@ -345,27 +389,27 @@ publicador:{t:'publicador',c:'publicadores',n:()=>({sn:0,sg:0,ma:0}),f:[['nome',
   ok(v,o,id){if(all('publicadores').some(l=>l.id!==id&&low(l.nome)===low(v.nome)))return'Já existe um publicador com esse nome.';
   if(o.nome&&o.nome!==v.nome){for(const p of all('pedidos'))if(p.nome===o.nome){const{id:i,...d}=p;gravar('pedidos',i,{...d,nome:v.nome})}for(const x of all('territorios'))if(x.pub===o.nome){const{id:i,...d}=x;gravar('territorios',i,{...d,pub:v.nome})}}
   return{...o,...v}}},
-territorio:{t:'território',c:'territorios',f:[['numero','Número','text'],['nome','Nome','text',1],['desc','Descrição','area']],ok:(v,o)=>({...o,...v})},
-atribuir:{tt:'Atribuir território',c:'territorios',so:1,n:()=>({desde:iso()}),f:[['pub','Publicador','dl-pub',1],['desde','Data','date',1]],ok:(v,o)=>({...o,...v}),b:'Atribuir'},
+territorio:{t:'território',c:'territorios',f:[['numero','Número','text'],['nome','Nome','text',1],['desc','Descrição','area'],['ate','Devolver até (opcional)','date'],['nota','Notas (sem dados de moradores)','area']],ok:(v,o)=>({...o,...v})},
+atribuir:{tt:'Atribuir território',c:'territorios',so:1,n:()=>({desde:iso()}),f:[['pub','Publicador','dl-pub',1],['desde','Data','date',1],['ate','Devolver até (opcional)','date']],ok:(v,o)=>({...o,...v}),b:'Atribuir'},
 novidade:{t:'novidade',c:'novidades',f:[['titulo','Título','text',1],['texto','Texto','area',1]],ok:(v,o)=>({data:iso(),ts:Date.now(),autor:meuNome(),...o,...v}),b:'Publicar'},
 perfil:{tt:'Perfil e prazos',c:'config',so:1,f:[['nome','Nome','text',1],['funcao','Função','text'],['congregacao','Congregação ou grupo','text'],['diasPed','Dias até um pedido ficar em alerta','number'],['prazo','Meses até um território ficar atrasado','number']],ok:(v,o)=>({...o,...v,prazo:v.prazo||4,diasPed:v.diasPed||14})}};
 function form(ref,vals){const[k,id0]=ref.split(':'),f=F[k],id=k==='perfil'?'geral':k==='acesso'?eu:id0;if(!f)return;
-  const old=id&&S[f.c][id]||{},o={...f.n?.(),...old,...(k==='atribuir'?{desde:iso(),pub:''}:{}),...(k==='perfil'?{prazo:meses(),diasPed:limP()}:{}),...vals};
+  const old=id&&S[f.c][id]||{},o={...f.n?.(),...(f.v?f.v(old):old),...(k==='atribuir'?{desde:iso(),pub:'',ate:''}:{}),...(k==='perfil'?{prazo:meses(),diasPed:limP()}:{}),...vals};
   const fl=([n,l,ty,r])=>{const at=`id="f-${n}" name="${n}" ${r?'required':''}`,v=esc(o[n]??'');
-    return`<label for="f-${n}">${l}${ty==='area'?`<textarea ${at} rows="3" maxlength="4000">${v}</textarea>`:ty.startsWith('dl-')?`<input ${at} list="${ty}" value="${v}" autocomplete="off" maxlength="160">`:`<input ${at} type="${ty}" value="${v}" ${ty==='number'?'min="0" max="9999" inputmode="numeric"':ty==='text'||ty==='tel'?'maxlength="160" autocomplete="off"':''}>`}</label>`};
-  const q=k==='publicador'?f.f.slice(3):[];
-  D.innerHTML=`<form novalidate><h2>${f.tt||(id?'Editar ':/^(novidade)$/.test(k)?'Nova ':'Novo ')+f.t}</h2>${k==='atribuir'?`<p class="mut">${esc(old.nome)}</p>`:''}${f.f.filter(x=>!q.includes(x)).map(fl).join('')}${q.length?`<div class="f3">${q.map(fl).join('')}</div>`:''}${f.h?`<p class="mut">${f.h}</p>`:''}<p class="late" id="err" role="alert" hidden></p><div class="foot">${id&&!f.so?'<button type="button" class="btn d" data-adm data-x="del">Eliminar</button>':''}<button type="button" class="btn s" data-x="no">Cancelar</button><button class="btn" ${k==='acesso'?'':'data-w'}>${f.b||'Guardar'}</button></div></form>`;
+    return`<label for="f-${n}">${l}${ty.startsWith('sel:')?`<select ${at}>${ty.slice(4).split('|').map(q=>`<option ${q===(o[n]||'Normal')?'selected':''}>${q}</option>`).join('')}</select>`:ty==='area'?`<textarea ${at} rows="3" maxlength="4000">${v}</textarea>`:ty.startsWith('dl-')?`<input ${at} list="${ty}" value="${v}" autocomplete="off" maxlength="160">`:`<input ${at} type="${ty}" value="${v}" ${ty==='number'?'min="0" max="9999" inputmode="numeric"':ty==='text'||ty==='tel'?'maxlength="160" autocomplete="off"':''}>`}</label>`};
+  const q=k==='publicador'?f.f.slice(3):k==='caixa'?f.f.slice(2,5):[];
+  D.innerHTML=`<form novalidate><h2>${f.tt||(id?'Editar ':k==='novidade'||f.fem?'Nova ':'Novo ')+f.t}</h2>${k==='atribuir'?`<p class="mut">${esc(old.nome)}</p>`:''}${f.f.filter(x=>!q.includes(x)).map(fl).join('')}${q.length?`<div class="f3">${q.map(fl).join('')}</div>`:''}${f.h?`<p class="mut">${f.h}</p>`:''}<p class="late" id="err" role="alert" hidden></p><div class="foot">${id&&!f.so?'<button type="button" class="btn d" data-adm data-x="del">Eliminar</button>':''}<button type="button" class="btn s" data-x="no">Cancelar</button><button class="btn" ${k==='acesso'?'':'data-w'}>${f.b||'Guardar'}</button></div></form>`;
   aberto=ref;const fo=D.firstChild,err=(m,n)=>{$('#err').textContent=m;$('#err').hidden=false;n?.focus()};
   fo.onsubmit=e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(fo)),v={};
     for(const[n,l,ty,r]of f.f){v[n]=ty==='number'?int(raw[n]):raw[n].trim();if(r&&!v[n])return err('Falta preencher: '+l.toLowerCase()+'.',fo.elements[n])}
     if(v.data===''||v.desde==='')return err('Escolha uma data.');
     const atual=id&&S[f.c][id]||{},i=id||uid(),d=f.ok(v,atual,i,raw);if(typeof d==='string')return err(d);
-    if(!gravar(f.c,i,d))return;
+    const dep=depois;depois='';if(!gravar(f.c,i,d))return;
     if(k==='pedido'&&!all('livros').some(l=>low(l.nome)===low(v.livro)))gravar('livros',uid(),{nome:v.livro,stock:null});
-    D.close();toast(k==='acesso'?'Pedido enviado ao administrador':k==='atribuir'?'Território atribuído a '+v.pub:'Guardado')};
+    D.close();toast(dep?dep:k==='acesso'?'Pedido enviado ao administrador':k==='atribuir'?'Território atribuído a '+v.pub:'Guardado')};
   fo.onclick=e=>{const x=e.target.dataset.x;if(x==='no')D.close();if(x==='del'){aberto=null;eliminar(f.c+':'+id)}};
   if(!D.open)D.showModal();if(!id||k==='atribuir')fo.querySelector('input')?.focus()}
-D.addEventListener('close',()=>{aberto=null;D.innerHTML=''});
+D.addEventListener('close',()=>{if(D.open)return;aberto=null;D.innerHTML=''});
 D.addEventListener('mousedown',e=>{if(e.target===D&&!D.querySelector('form'))D.close()});
 const caixa=h=>{D.innerHTML=`<div class="in">${h}</div>`;if(!D.open)D.showModal()};
 
@@ -373,43 +417,87 @@ const caixa=h=>{D.innerHTML=`<div class="in">${h}</div>`;if(!D.open)D.showModal(
 let pcOk=false,desk=null;
 const lib=(u,g)=>window[g]?Promise.resolve(window[g]):new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=()=>r(window[g]);s.onerror=j;document.head.append(s)});
 async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado. Cole no WhatsApp ou no e-mail.')}catch{caixa(`<h2>Copie o texto</h2><textarea rows="10" readonly>${esc(t)}</textarea><div class="foot"><button class="btn" data-a="fechar">Fechar</button></div>`)}}
-const mudaEnt=(pid,f)=>{const p={id:pid,...S.publicadores[pid]},e=ent(p,U.mes);f(e);const t=KS.filter(k=>e[k]>0),rec=t.length>0&&t.every(k=>e.r[k]);
-  gravar('entregas',U.mes+'_'+pid,{sn:e.sn,sg:e.sg,ma:e.ma,r:e.r,rec,em:rec?e.em||iso():'',mes:U.mes,pub:pid})};
+function entregarPed(P,id){const o=S.pedidos[id],l=all('livros').find(x=>low(x.nome)===low(o.livro)),baixa=!o.ok&&l?.stock>0?Math.min(o.qtd||1,l.stock):0;
+  if(!P.m('pedidos',id,{...o,ok:!o.ok,em:o.ok?'':iso(),baixa}))return;const dif=o.ok?(o.baixa||0):-baixa;
+  if(l&&l.stock!=null&&dif)P.m('livros',l.id,{...S.livros[l.id],stock:l.stock+dif})}
+function ajustar(m,L,s){for(const{livro,qtd}of L||[]){const l=all('livros').find(x=>low(x.nome)===low(livro));if(l)m('livros',l.id,{...S.livros[l.id],stock:Math.max(0,(l.stock||0)+s*qtd)});else if(s>0)m('livros',uid(),{nome:livro,stock:qtd})}}
+const especial=o=>!!(o.lingua||(o.formato&&o.formato!=='Normal'));
+function encomenda(){const g={};for(const o of pend0().filter(o=>!o.pronto)){const t=o.livro+(especial(o)?' ('+[o.lingua,o.formato!=='Normal'?o.formato:''].filter(Boolean).join(', ')+')':''),k=low(t);(g[k]??={t,n:0,l:o.livro,e:especial(o)}).n+=o.qtd||1}
+  return Object.values(g).map(x=>{const l=all('livros').find(y=>low(y.nome)===low(x.l)),res=pend0().filter(o=>o.pronto&&!especial(o)&&low(o.livro)===low(x.l)).reduce((s,o)=>s+(o.qtd||1),0);return{...x,n:x.n-(x.e?0:Math.max(0,(l?.stock||0)-res))}}).filter(x=>x.n>0).sort((a,b)=>a.t.localeCompare(b.t,'pt'))}
+const recMes=(m,k)=>all('caixas').filter(c=>c.mes===m).reduce((s,c)=>s+(c[k]||0),0);
+async function baixar(nome,data){
+  if(window.claude?.use){try{const d=await claude.use('downloads');if(!d)return toast('Não é possível guardar ficheiros aqui. Abra num navegador.');await d.save({filename:nome,data})}catch(e){toast(e?.code==='declined'?'Não foi guardado.':'Não foi possível guardar. Tente num navegador.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+function relatorio(m){const L=[],h=(t,z=13)=>L.push({t,z,b:1}),p=t=>L.push({t,z:10.5}),td=noMes(m),C=conta(td),em=f=>x=>String(x[f]||'').startsWith(m),ped=all('pedidos'),fim=iso().slice(0,7)===m?iso():iso(new Date(+m.slice(0,4),+m.slice(5),0));
+  h('Relatório de '+fM(m),20);p([cfg().congregacao,'Feito em '+fD(iso())+(meuNome()?' por '+meuNome():'')].filter(Boolean).join('. '));
+  h('Publicações');for(const k of KS){const q=C.reduce((s,x)=>s+x.e[k],0),e=C.reduce((s,x)=>s+(x.e.r[k]?x.e[k]:0),0);p(`${ITEM[k]}: necessárias ${q}, recebidas em caixas ${recMes(m,k)}, entregues ${e}`)}
+  p(`${C.filter(x=>x.e.rec).length} de ${C.length} publicadores receberam tudo.`);
+  const f=C.filter(x=>x.e.falta.length);if(f.length){h('Ainda não receberam ('+f.length+')');for(const x of f)p('- '+x.p.nome+': '+x.e.falta.map(k=>ITEM[k]).join('; '))}
+  const n=ped.filter(em('data')),e=ped.filter(o=>o.ok&&em('em')(o)),w=ped.filter(o=>o.data&&o.data<=fim&&(!o.ok||(o.em&&o.em>fim)));
+  h('Pedidos');p(`Feitos no mês: ${n.length}. Entregues no mês: ${e.length}. Por entregar no fim: ${w.length}.`);
+  for(const o of w)p(`- ${o.nome}: ${o.livro}${o.qtd>1?' x '+o.qtd:''}, pedido em ${fD(o.data)}`);
+  const T=all('territorios'),o=T.filter(x=>x.pub);h('Territórios');p(`Total: ${T.length}. Atribuídos agora: ${o.length}. Devolvidos no mês: ${T.flatMap(x=>x.hist||[]).filter(em('ate')).length}.`);
+  for(const x of o)p(`- ${x.numero||''} ${x.nome}: ${x.pub}, desde ${fD(x.desde)}${tarde(x)?' (em atraso)':''}`);
+  return L}
+function pdf(L){const W={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151};
+  const en=t=>[...String(t)].map(c=>{const k=W[c]||c.charCodeAt(0);return k<256?String.fromCharCode(k):'?'}).join('').replace(/[\\()]/g,'\\$&'),x=document.createElement('canvas').getContext('2d'),P=[[]];let y=790;
+  for(const l of L){x.font=`${l.b?'bold ':''}${l.z}px Helvetica,Arial,sans-serif`;if(l.b)y-=l.z*.8;
+    const out=[];let a='';for(const w of String(l.t).split(/\s+/)){const n=a?a+' '+w:w;if(a&&x.measureText(n).width>470){out.push(a);a='   '+w}else a=n}out.push(a);
+    for(const t of out){if(y<(l.b?90:55)){P.push([]);y=790}P[P.length-1].push(`BT /F${l.b?2:1} ${l.z} Tf ${l.b?'0.34 0.21 0.72':'0.13 0.13 0.15'} rg 55 ${y.toFixed(1)} Td (${en(t)}) Tj ET`);y-=l.z*1.5}}
+  const O=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${P.length}/Kids[${P.map((_,i)=>5+i*2+' 0 R').join(' ')}]>>`,...['Helvetica','Helvetica-Bold'].map(f=>`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)];
+  P.forEach((c,i)=>{const t=c.join('\n')+`\nBT /F1 9 Tf 0.4 0.4 0.4 rg 510 30 Td (${i+1} / ${P.length}) Tj ET`;O.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+i*2} 0 R>>`,`<</Length ${t.length}>>stream\n${t}\nendstream`)});
+  let s='%PDF-1.4\n';const at=O.map((o,i)=>{const n=s.length;s+=`${i+1} 0 obj\n${o}\nendobj\n`;return n}),z=s.length;
+  s+=`xref\n0 ${O.length+1}\n0000000000 65535 f \n${at.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${O.length+1}/Root 1 0 R>>\nstartxref\n${z}\n%%EOF`;
+  return Uint8Array.from(s,c=>c.charCodeAt(0))}
+const idb=(op,...a)=>new Promise(ok=>{try{const q=indexedDB.open('gi-copias',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onerror=()=>ok(null);q.onsuccess=()=>{const t=q.result.transaction('c','readwrite'),x=t.objectStore('c')[op](...a);t.oncomplete=()=>{ok(x.result);q.result.close()};t.onerror=()=>ok(null)}}catch{ok(null)}});
+const tudo=()=>JSON.stringify({app:'gestao-integrada',versao:VERSAO,data:iso(),dados:Object.fromEntries(DADOS.map(c=>[c,S[c]]))},null,1);
+let copiado='';async function copiaDia(){if(copiado===iso()||modo==='ligar'||papel()==='ver'||!DADOS.some(c=>c!=='config'&&Object.keys(S[c]).length))return;copiado=iso();
+  await idb('put',tudo(),copiado);const k=await idb('getAllKeys');for(const x of(k||[]).sort().slice(0,-14))await idb('delete',x)}
+const urlMapa=(id,x)=>x.mapa==='doc'?(/^data:image\/jpeg;base64,[\w+/=]+$/.test(S.mapas[id]?.d||'')?S.mapas[id].d:''):/^[\w-]{8,64}$/.test(x.mapa||'')?'/_blob/'+x.mapa:'';
+const mudaEnt=(pid,f,mes=U.mes,g=gravar)=>{const p={id:pid,...S.publicadores[pid]},e=ent(p,mes);f(e);const t=KS.filter(k=>e[k]>0),rec=t.length>0&&t.every(k=>e.r[k]);
+  g('entregas',mes+'_'+pid,{sn:e.sn,sg:e.sg,ma:e.ma,r:e.r,rec,em:rec?e.em||iso():'',mes,pub:pid})};
 const A={del:eliminar,delOk:eliminarOk,go:ir,abreMes(i){const[m,p]=i.split(':');U.mes=m;U.pubF='todos';U.pubQ=S.publicadores[p]?.nome||'';ir('publicacoes')},form,fechar:()=>D.close(),
 seg(i){const[k,v]=i.split(':');U[k]=v;render()},
 mes(i){const d=toD(U.mes);d.setMonth(d.getMonth()+ +i);U.mes=iso(d).slice(0,7);render()},
 repetir(){falha='';aviso();for(const k of pend.keys())enviar(k)},
-pedOk(id){const o=S.pedidos[id],l=all('livros').find(x=>low(x.nome)===low(o.livro)),q=o.qtd||1;let m='Pedido concluído';
-  const antes=l&&S.livros[l.id],n={...o,ok:!o.ok,em:o.ok?'':iso(),baixa:0};
-  if(!o.ok&&l&&l.stock>0)n.baixa=Math.min(q,l.stock);
-  if(!gravar('pedidos',id,n))return;
-  const dif=o.ok?(o.baixa||0):-n.baixa;
-  if(l&&l.stock!=null&&dif){gravar('livros',l.id,{...antes,stock:l.stock+dif});m+='. Stock: '+(l.stock+dif)}
-  toast(o.ok?'Pedido reaberto':m,()=>{gravar('pedidos',id,o);if(dif)gravar('livros',l.id,antes)})},
+pedOk(id){const o=S.pedidos[id],P=passo();entregarPed(P,id);if(P.h.length)toast(o.ok?'Pedido reaberto':'Pedido entregue',P.anular)},
+chegou(id){const o=S.pedidos[id];if(gravar('pedidos',id,{...o,pronto:o.pronto?'':iso()}))toast(o.pronto?'Voltou a ficar à espera':'Marcado como chegado',()=>gravar('pedidos',id,o))},
+entK(pid){const P=passo(),n=S.publicadores[pid].nome;mudaEnt(pid,e=>{for(const k of e.tem)e.r[k]=true},iso().slice(0,7),P.m);
+  for(const o of all('pedidos'))if(!o.ok&&o.pronto&&low(o.nome)===low(n))entregarPed(P,o.id);
+  if(P.h.length)toast(n+': entregue',P.anular)},
+copEnc(){copiar('Livros a pedir ('+fD(iso())+')\n'+encomenda().map(x=>`- ${x.t}: ${x.n}`).join('\n'))},
+relPdf(){baixar(`relatorio-${U.mes}.pdf`,new Blob([pdf(relatorio(U.mes))],{type:'application/pdf'}))},
+async copias(){const l=await idb('getAllKeys');caixa(`<h2>Cópias automáticas</h2><p class="mut">Ficam neste aparelho, uma por dia, até 14 dias. Repor junta o que falta e não apaga nada.</p>${(l||[]).sort().reverse().map(k=>`<div class="row"><div class="tx"><b>${fD(k)}</b></div><button class="btn s" data-a="repor" data-id="${esc(k)}">Repor</button></div>`).join('')||'<p>Ainda não há cópias neste aparelho.</p>'}<div class="foot"><button class="btn" data-a="fechar">Fechar</button></div>`)},
+async repor(k){const t=await idb('get',k);if(t)importar(t)},
+mapaAdd:()=>$('#mapa-o').click(),
+mapaDel(id){const P=passo(),{mapa,...x}=S.territorios[id];P.m('territorios',id,x);if(mapa==='doc')P.m('mapas',id,null);D.close();if(P.h.length)toast('Mapa retirado',P.anular)},
 qt(i){const[p,k,d]=i.split(':');mudaEnt(p,e=>{if(!e[k])e.r[k]=false;e[k]=int(e[k]+ +d)})},
 rec(p){mudaEnt(p,e=>{const v=!e.rec;if(!e.tem.length)return;for(const k of e.tem)e.r[k]=v})},
 got(i){const[p,k]=i.split(':');mudaEnt(p,e=>{e.r[k]=!e.r[k]})},
 msg:n=>copiar(mensagem(n)),
 copAl(){copiar(resumo())},
 stock(i){const[id,d]=i.split(':'),l=S.livros[id];gravar('livros',id,{...l,stock:int((l.stock||0)+ +d)})},
-devolver(id){const o=S.territorios[id];if(gravar('territorios',id,{...o,pub:'',desde:'',volta:iso(),hist:[...(o.hist||[]),{pub:o.pub,de:o.desde,ate:iso()}].slice(-60)}))toast('Território devolvido',()=>gravar('territorios',id,o))},
-async hist(id){const x=S.territorios[id],h=[...(x.hist||[])].reverse();
-  caixa(`<h2>${esc(x.numero)} ${esc(x.nome)}</h2><div class="qr" id="qr"></div><p class="mut">Mostre ou imprima este código e use “Ler código” para abrir o território.</p><h3>Histórico</h3>${h.map(y=>`<p>${esc(y.pub)}<br><span class="mut">${fD(y.de)} a ${fD(y.ate)}</span></p>`).join('')||'<p class="mut">Ainda sem devoluções registadas.</p>'}<div class="foot"><button class="btn" data-a="fechar">Fechar</button></div>`);
+devolver(id){const o=S.territorios[id];if(gravar('territorios',id,{...o,pub:'',desde:'',ate:'',volta:iso(),hist:[...(o.hist||[]),{pub:o.pub,de:o.desde,ate:iso()}].slice(-60)}))toast('Território devolvido',()=>gravar('territorios',id,o))},
+async hist(id){const x=S.territorios[id],h=[...(x.hist||[])].reverse(),u=urlMapa(id,x);
+  caixa(`<h2>${esc(x.numero)} ${esc(x.nome)}</h2>${u?`<img class="mapa" src="${u}" alt="Mapa do território">`:''}<div class="acts" data-w style="margin:0"><button class="btn s" data-a="mapaAdd">${u?'Trocar mapa':'Juntar imagem do mapa'}</button>${u?`<button class="btn d" data-a="mapaDel" data-id="${esc(id)}">Retirar</button>`:''}<input type="file" id="mapa-o" data-t="${esc(id)}" accept="image/*" hidden></div>${x.nota?`<p>${esc(x.nota)}</p>`:''}<h3>Histórico</h3>${h.map(y=>`<p>${esc(y.pub)}<br><span class="mut">${fD(y.de)} a ${fD(y.ate)}</span></p>`).join('')||'<p class="mut">Ainda sem devoluções registadas.</p>'}<h3>Código QR</h3><div class="qr" id="qr"></div><p class="mut">Mostre ou imprima este código e use “Ler código” para abrir o território.</p><div class="foot"><button class="btn" data-a="fechar">Fechar</button></div>`);
   try{const q=(await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode'))(0,'M');q.addData('GI-T:'+id);q.make();if($('#qr'))$('#qr').innerHTML=q.createSvgTag({scalable:true,margin:2})}catch{if($('#qr'))$('#qr').textContent='O código precisa de internet para aparecer.'}},
 scan:()=>$('#scan-o').click(),foto:()=>$('#foto-o').click(),imp:()=>$('#imp-o').click(),
-copPed(){const l=all('pedidos').filter(o=>(U.ped==='todos'||!!o.ok===(U.ped==='ok'))&&(!U.pedMes||String(o.data).startsWith(U.pedMes))&&has(U.pedQ,o.nome,o.livro)),g={};
+copPed(){const l=all('pedidos').filter(o=>noEstado(o)&&(!U.pedMes||String(o.data).startsWith(U.pedMes))&&has(U.pedQ,o.nome,o.livro)),g={};
   for(const o of l)(g[o.livro]??=[]).push(o);copiar('Pedidos ('+fD(iso())+')\n'+Object.entries(g).sort().map(([b,x])=>`\n${b}: ${x.reduce((s,o)=>s+(o.qtd||1),0)}\n`+x.map(o=>`- ${o.nome}${o.qtd>1?' ('+o.qtd+')':''}`).join('\n')).join('\n'))},
 copEnt(){const l=conta(noMes(U.mes)),s=k=>l.reduce((a,x)=>a+x.e[k],0);copiar(`Publicações, ${fM(U.mes)}\nSentinela normal: ${s('sn')}\nSentinela grande: ${s('sg')}\nManual: ${s('ma')}\n\n`+l.map(({p,e})=>`${e.rec?'✓':'–'} ${p.nome}: ${e.sn} normal, ${e.sg} grande, ${e.ma} manual`).join('\n'))},
-async exp(){const t=JSON.stringify({app:'gestao-integrada',versao:VERSAO,data:iso(),dados:Object.fromEntries(DADOS.map(c=>[c,S[c]]))},null,1),nome='gestao-integrada-'+iso()+'.json';
-  try{const d=window.claude?.use&&await claude.use('downloads');if(d){await d.save({filename:nome,data:t});return}}catch(e){return toast('A cópia não foi guardada. Tente de novo.')}
-  if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=nome;a.click()}else copiar(t)},
+exp(){baixar('gestao-integrada-'+iso()+'.json',tudo())},
 async instalar(){try{const s=await desk.install.state();await(s==='installed'?desk.install.open?.():desk.install.request())}catch{toast('A instalação não avançou.')}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b.dataset.id)});
 document.addEventListener('input',e=>{const k=e.target.dataset.u;if(k){U[k]=e.target.value;render()}});
-document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const id=e.target.id;e.target.value='';
+document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const id=e.target.id,ter=e.target.dataset.t;e.target.value='';
   if(id==='imp-o')importar(await f.text());
-  if(id==='foto-o'||id==='scan-o'){let im;try{im=await createImageBitmap(f)}catch{return toast('Não consegui abrir essa imagem.')}
+  if(id==='foto-o'||id==='scan-o'||id==='mapa-o'){let im;try{im=await createImageBitmap(f)}catch{return toast('Não consegui abrir essa imagem.')}
     const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+    if(id==='mapa-o'){const nv=!!db,g=Math.min(1,(nv?1600:1000)/Math.max(im.width,im.height));c.width=im.width*g;c.height=im.height*g;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      if(!permite('territorios',{})||ro)return toast('Só pode ver.');
+      if(nv){toast('A guardar o mapa…');try{const as=await claude.use('assets');if(!as)throw 0;const b=await new Promise(k=>c.toBlob(k,'image/jpeg',.82)),up=await as.upload(b);if(!gravar('territorios',ter,{...S.territorios[ter],mapa:up.id}))return}catch{return toast('Não foi possível guardar o mapa.')}}
+      else if(!gravar('mapas',ter,{d:c.toDataURL('image/jpeg',.6)})||!gravar('territorios',ter,{...S.territorios[ter],mapa:'doc'}))return;
+      toast('Mapa guardado');A.hist(ter);return}
     if(id==='foto-o'){const s=Math.min(im.width,im.height);c.width=c.height=144;x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,144,144);gravar('config','geral',{...cfg(),foto:c.toDataURL('image/jpeg',.8)});return}
     const z=Math.min(1,1200/Math.max(im.width,im.height));c.width=im.width*z;c.height=im.height*z;x.drawImage(im,0,0,c.width,c.height);
     try{const q=(await lib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','jsQR'))(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
@@ -449,10 +537,10 @@ let fila=null;
 function importar(s){let j;try{j=JSON.parse(s)}catch{return toast('Esse ficheiro não é um JSON válido.')}
   fila=ler(j);const n=DADOS.filter(c=>c!=='config'&&fila[c].length);
   if(!n.length)return toast('Não reconheci dados nesse ficheiro. Envie-o ao Claude para adaptar a importação.');
-  const N={publicadores:'publicadores',entregas:'registos de entregas',livros:'livros',pedidos:'pedidos',territorios:'territórios',novidades:'novidades'};
+  const N={publicadores:'publicadores',entregas:'registos de entregas',livros:'livros',pedidos:'pedidos',territorios:'territórios',novidades:'novidades',caixas:'caixas',mapas:'mapas'};
   caixa(`<h2>Importar estes dados?</h2><div>${n.map(c=>`<p>${cap(N[c])}: <b>${fila[c].length}</b></p>`).join('')}</div><p class="mut">Junta-se ao que já existe. O que já cá estiver com o mesmo nome não é repetido.</p><div class="foot"><button class="btn s" data-a="fechar">Cancelar</button><button class="btn" data-a="impOk">Importar</button></div>`)}
 A.impOk=()=>{const R=fila;D.close();let n=0;const novo=(c,id,d)=>{if(gravar(c,id,d))n++};
-  if(modo==='ligar'||ro)return gravar('config','x',null);
+  if(modo==='ligar'||ro||papel()!=='admin')return toast('Só o administrador pode importar.');mudo=true;
   const mapa={},ach=(c,f)=>Object.entries(S[c]).find(([,d])=>f(d))?.[0];
   const pubId=nome=>ach('publicadores',d=>low(d.nome)===low(nome));
   for(const{id,d}of R.publicadores){let i=pubId(d.nome);if(!i){i=id||uid();novo('publicadores',i,d)}if(id)mapa[id]=i}
@@ -463,6 +551,8 @@ A.impOk=()=>{const R=fila;D.close();let n=0;const novo=(c,id,d)=>{if(gravar(c,id
   for(const{d}of R.entregas){let p=d.pub&&mapa[d.pub];if(!p&&d.nome){p=pubId(d.nome);if(!p){p=uid();novo('publicadores',p,{nome:d.nome,grupo:'',sn:d.sn,sg:d.sg,ma:d.ma})}}
     if(p&&!S.entregas[d.mes+'_'+p]){const{nome,...r}=d;novo('entregas',d.mes+'_'+p,{...r,pub:p})}}
   for(const{id,d}of R.config)if(!S.config[id])novo('config',id,d);
+  for(const c of['caixas','mapas'])for(const{id,d}of R[c])if(!S[c][id]&&(c==='caixas'||S.territorios[id]))novo(c,id,d);
+  mudo=false;if(n)registar('imp','',null,null,'Importou '+pl(n,'registo','registos'));
   toast(n?pl(n,'registo importado','registos importados'):'Já estava tudo cá.')};
 
 /* ---------- arranque ---------- */
