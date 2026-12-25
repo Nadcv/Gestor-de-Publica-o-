@@ -15,7 +15,7 @@ Os dados ficam numa base de dados Firebase (Cloud Firestore, na Europa) e cada p
 - Administrador: tudo.
 - Colaborador: regista e altera, não elimina.
 - Só consulta: vê e não altera.
-- Publicador: faz pedidos de livros e vê só os seus.
+- Publicador: pede livros e território, e vê só o que é seu (publicações do mês, pedidos e território).
 
 As permissões estão em `firestore.rules`. Se mudar esse ficheiro, publique-o também na consola do Firebase (Firestore > Regras).
 

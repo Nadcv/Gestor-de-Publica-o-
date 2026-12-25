@@ -36,11 +36,11 @@ service cloud.firestore {
         && resource.data.get('ok', false) == false && resource.data.get('pronto', '') == '');
     }
     function pedidoProprio(d) {
-      return d.keys().hasOnly(['nome', 'livro', 'qtd', 'data', 'nota', 'formato', 'lingua', 'por', 'uid', 'ok'])
+      return d.keys().hasOnly(['nome', 'livro', 'qtd', 'data', 'nota', 'formato', 'lingua', 'por', 'uid', 'ok', 'ts'])
         && d.nome == get(minha()).data.nome && d.por == d.nome && d.uid == eu() && d.ok == false
         && d.livro is string && d.livro.size() > 0 && d.livro.size() <= 160
         && d.qtd is int && d.qtd >= 1 && d.qtd <= 20
-        && d.data is string && d.data.size() == 10
+        && d.data is string && d.data.size() == 10 && d.get('ts', 0) is number
         && d.get('nota', '') is string && d.get('nota', '').size() <= 500
         && d.get('formato', '') is string && d.get('formato', '').size() <= 20
         && d.get('lingua', '') is string && d.get('lingua', '').size() <= 160;
@@ -62,6 +62,32 @@ service cloud.firestore {
     match /hist/{id} {
       allow read: if edita();
       allow create, update: if edita() && id.matches('[0-9-]{10}_' + eu());
+    }
+    // O irmão vê só a sua ficha, as suas entregas e o seu território.
+    match /publicadores/{id} {
+      allow get: if papel() == 'irmao' && id == get(minha()).data.pub;
+    }
+    match /entregas/{id} {
+      allow read: if papel() == 'irmao' && resource.data.pub == get(minha()).data.pub;
+    }
+    match /cartoes/{id} {
+      allow read: if interno() || (papel() == 'irmao' && resource.data.pub == get(minha()).data.nome);
+      allow write: if edita();
+    }
+    match /mapas/{id} {
+      allow get: if papel() == 'irmao' && get(/databases/$(db)/documents/cartoes/$(id)).data.pub == get(minha()).data.nome;
+    }
+    match /pedter/{id} {
+      allow read: if interno() || (papel() == 'irmao' && resource.data.uid == eu());
+      allow create, update: if edita() || (papel() == 'irmao' && pedeTerritorio(id, request.resource.data));
+      allow delete: if edita() || (papel() == 'irmao' && resource.data.uid == eu());
+    }
+    function pedeTerritorio(id, d) {
+      return d.keys().hasOnly(['uid', 'nome', 'tipo', 'ter', 'terN', 'nota', 'data', 'ts'])
+        && d.uid == eu() && d.nome == get(minha()).data.nome && d.tipo in ['pedir', 'devolver']
+        && d.ter is string && d.ter.size() <= 120 && id == eu() + '_' + (d.tipo == 'pedir' ? 'pedir' : d.ter)
+        && d.terN is string && d.terN.size() <= 200 && d.nota is string && d.nota.size() <= 500
+        && d.data is string && d.data.size() == 10 && d.ts is number;
     }
     match /{col}/{id} {
       allow read: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas'] && interno();
