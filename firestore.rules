@@ -36,11 +36,12 @@ service cloud.firestore {
         && resource.data.get('ok', false) == false && resource.data.get('pronto', '') == '');
     }
     function pedidoProprio(d) {
-      return d.keys().hasOnly(['nome', 'livro', 'qtd', 'data', 'nota', 'formato', 'lingua', 'por', 'uid', 'ok', 'ts'])
+      return d.keys().hasOnly(['nome', 'livro', 'qtd', 'data', 'nota', 'formato', 'lingua', 'por', 'uid', 'ok', 'ts', 'cat'])
         && d.nome == get(minha()).data.nome && d.por == d.nome && d.uid == eu() && d.ok == false
         && d.livro is string && d.livro.size() > 0 && d.livro.size() <= 160
         && d.qtd is int && d.qtd >= 1 && d.qtd <= 20
         && d.data is string && d.data.size() == 10 && d.get('ts', 0) is number
+        && d.get('cat', 'Normal') in ['Normal', 'Especial']
         && d.get('nota', '') is string && d.get('nota', '').size() <= 500
         && d.get('formato', '') is string && d.get('formato', '').size() <= 20
         && d.get('lingua', '') is string && d.get('lingua', '').size() <= 160;
