@@ -1,4 +1,4 @@
-# Gestão Integrada
+# Gestão de Literatura Catujal Sul
 
 Aplicação para gerir pedidos de livros, entregas mensais de publicações, territórios e publicadores. Funciona em Android, iPhone e PC e instala-se a partir do navegador.
 

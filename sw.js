@@ -1,6 +1,6 @@
 // Rede primeiro: as atualizações chegam logo. Sem internet, usa a última cópia guardada.
 // Os pedidos à base de dados e às contas nunca passam por aqui.
-const CACHE = 'gestao-integrada-3';
+const CACHE = 'gestao-integrada-4';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icone-192.png'];
 const FB = ['app', 'auth', 'firestore'].map(x => `https://www.gstatic.com/firebasejs/13.5.1/firebase-${x}.js`);
 const FORA = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
