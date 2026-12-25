@@ -91,9 +91,9 @@ service cloud.firestore {
         && d.data is string && d.data.size() == 10 && d.ts is number;
     }
     match /{col}/{id} {
-      allow read: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas'] && interno();
-      allow create, update: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas'] && edita();
-      allow delete: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas'] && admin();
+      allow read: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas', 'folhas'] && interno();
+      allow create, update: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas', 'folhas'] && edita();
+      allow delete: if col in ['publicadores', 'entregas', 'territorios', 'caixas', 'mapas', 'folhas'] && admin();
     }
   }
 }
